@@ -579,6 +579,27 @@ describe('the declaration on withdrawal before a payment (le-space-credits#51)',
 		expect(top.seen.last?.body).not.toHaveProperty('waiver');
 	});
 
+	it('sends the waiver with a plan from the balance only when its box is ticked, never when ending one (le-space-credits#119)', async () => {
+		const svc = jsonService((b) => [200, { package: b.package, period_start: null, period_end: null }]);
+		await choosePlan(master, 'paperless-30', { baseUrl, fetch: svc.fetch, ...waiverOf(withdrawal, true) });
+		expect(svc.seen.last?.body).toEqual({ product: CREDITS_PRODUCT, address: account.address, package: 'paperless-30', waiver: '1' });
+		await choosePlan(master, 'paperless-30', { baseUrl, fetch: svc.fetch, ...waiverOf(withdrawal, false) });
+		expect(svc.seen.last?.body).toEqual({ product: CREDITS_PRODUCT, address: account.address, package: 'paperless-30' });
+		await choosePlan(master, 'paperless-30', { baseUrl, fetch: svc.fetch, ...waiverOf(null, true) });
+		expect(svc.seen.last?.body).not.toHaveProperty('waiver');
+		await choosePlan(master, null, { baseUrl, fetch: svc.fetch, waiver: '1' });
+		expect(svc.seen.last?.body).toEqual({ product: CREDITS_PRODUCT, address: account.address, package: null });
+	});
+
+	it('says that a plan within 30 days after a withdrawn one needs the declaration (409 PLAN_WITHDRAWN)', async () => {
+		const svc = jsonService(() => [409, { error: 'a new plan within 30 days after a withdrawn one needs the declaration on withdrawal', code: 'PLAN_WITHDRAWN' }]);
+		const refused = await choosePlan(master, 'paperless-10', { baseUrl, fetch: svc.fetch }).catch((e) => e);
+		expect(refused).toMatchObject({ status: 409, code: 'PLAN_WITHDRAWN' });
+		expect(refused.message).toMatch(/30 Tagen.*Erklärung zum Widerrufsrecht/);
+		const waiver = jsonService(() => [412, { error: 'the declaration on withdrawal (version 1) is missing', code: 'WAIVER' }]);
+		await expect(choosePlan(master, 'paperless-10', { baseUrl, fetch: waiver.fetch })).rejects.toBeInstanceOf(WaiverError);
+	});
+
 	it('turns 412 WAIVER into a WaiverError, and 412 TERMS still into a TermsError', async () => {
 		const waiver = jsonService(() => [412, { error: 'the declaration on withdrawal (version 1) is missing', code: 'WAIVER' }]);
 		await expect(startSubscription(master, 'paperless-10', { baseUrl, fetch: waiver.fetch })).rejects.toBeInstanceOf(WaiverError);

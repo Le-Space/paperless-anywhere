@@ -3,7 +3,7 @@
 // asked for in that language, and the legal wording stays German.
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLang } from './i18n/index.js';
-import { addBackupLine, backupStatus, CANCEL_KIND, cancelSubscription, contractName, creditsAccount, CREDITS_PRODUCT, CreditsShortError, fundVm, planHours, planOf, startSubscription, TermsError, WaiverError, withdrawableName } from './credits.js';
+import { addBackupLine, backupStatus, CANCEL_KIND, cancelSubscription, choosePlan, contractName, creditsAccount, CREDITS_PRODUCT, CreditsShortError, fundVm, planHours, planOf, startSubscription, TermsError, WaiverError, withdrawableName } from './credits.js';
 
 const master = new Uint8Array(32).fill(7);
 const account = creditsAccount(master);
@@ -26,6 +26,7 @@ describe('the credits module in English', () => {
 		await expect(addBackupLine(master, { baseUrl, fetch: refuse(409, 'BACKUP_ON') })).rejects.toThrow('The backup is already part of your subscription.');
 		await expect(addBackupLine(master, { baseUrl, fetch: refuse(409, 'SUBSCRIBED') })).rejects.toThrow(/A subscription is already running/);
 		await expect(cancelSubscription(master, { baseUrl, fetch: refuse(409, 'NO_SUBSCRIPTION') })).rejects.toThrow('No subscription is running that could be cancelled.');
+		await expect(choosePlan(master, 'paperless-10', { baseUrl, fetch: refuse(409, 'PLAN_WITHDRAWN') })).rejects.toThrow(/Within 30 days after a withdrawn package/);
 		await expect(startSubscription(master, 'paperless-15-backup', { baseUrl, fetch: refuse(412, 'WAIVER') })).rejects.toBeInstanceOf(WaiverError);
 		await expect(startSubscription(master, 'paperless-15-backup', { baseUrl, fetch: refuse(412, 'TERMS') })).rejects.toThrow(/Agree to the current terms/);
 		await expect(startSubscription(master, 'paperless-15-backup', { baseUrl, fetch: refuse(412, 'TERMS') })).rejects.toBeInstanceOf(TermsError);

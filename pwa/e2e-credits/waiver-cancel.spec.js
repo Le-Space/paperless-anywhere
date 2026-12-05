@@ -14,7 +14,7 @@ const MOCK = 'http://127.0.0.1:4422';
 const shot = (page, name, locator) => (process.env.SHOTS ? (locator ?? page).screenshot({ path: join(process.env.SHOTS, `${name}.png`) }) : null);
 
 /** A fresh vault in the Aleph mock, the mock service in the given state, the app opened. */
-async function openApp(page, { plan }) {
+async function openApp(page, state) {
 	const install = alephMock();
 	const aggregates = await install(page.context());
 	const master = newMasterSecret();
@@ -22,7 +22,7 @@ async function openApp(page, { plan }) {
 	aggregates.set(seedIndexAccount(phrase).address, { [VAULT_KEY]: { v: 1, box: await seal(master, sealingKeyFromSeedPhrase(phrase), 'master/seed') } });
 	// Nothing leaves the test but the app itself, the Aleph mock and the credits mock.
 	await page.context().route(/^https?:\/\/(?!localhost|127\.0\.0\.1|api2\.aleph\.im)/, (route) => route.abort());
-	await fetch(`${MOCK}/__state`, { method: 'POST', body: JSON.stringify({ plan }) });
+	await fetch(`${MOCK}/__state`, { method: 'POST', body: JSON.stringify(state) });
 	await page.goto('/app/');
 	await page.getByTestId('open-with-phrase').click();
 	await page.locator('textarea').first().fill(phrase);
@@ -111,4 +111,45 @@ test('“Verträge hier kündigen” cancels in the app and keeps a confirmation
 	expect(text).toMatch(/Konto \(Adresse\): 0x[0-9a-fA-F]{40}/);
 	expect(text).toContain('Anbieter: Le Space UG (haftungsbeschränkt), contact@le-space.de');
 	expect(text).toContain('Impressum: https://le-space.de/#impressum');
+});
+
+test('a plan from the balance sends the declaration, and within 30 days after a withdrawn one asks for it (le-space-credits#119)', async ({ page }) => {
+	test.setTimeout(90_000);
+	await openApp(page, { plan: true, fromBalance: true, planWithdrawn: true });
+	page.on('dialog', (d) => d.accept());
+	await page.getByText('Aufladen, Stunden dazukaufen, Paket ändern').click();
+	await page.getByTestId('plan-change').click();
+	// A change without the declaration: the service refuses it, the step opens for it with the box highlighted.
+	await page.getByTestId('plan-paperless-80').click();
+	await page.getByTestId('v2-confirm-yes').click();
+	await expect.poll(async () => (await received('/v1/package')).map((r) => [r.body.package, r.body.waiver])).toEqual([['paperless-80', undefined]]);
+	await expect(page.getByTestId('package')).toContainText('Innerhalb von 30 Tagen nach einem widerrufenen Paket');
+	await expect(page.getByTestId('plan-step')).toContainText('80 Stunden im Monat');
+	await expect(page.getByTestId('plan-waiver')).toHaveAttribute('data-wanted', 'true');
+	await expect(page.getByTestId('plan-waiver-box')).not.toBeChecked();
+	await expect(page.getByTestId('plan-pay')).toBeDisabled();
+	await shot(page, 'plan-withdrawn', page.getByTestId('package'));
+	// Ticked: no longer highlighted, and the declaration goes out with the plan.
+	await page.getByTestId('plan-waiver-box').check();
+	await expect(page.getByTestId('plan-waiver')).not.toHaveAttribute('data-wanted');
+	await page.getByTestId('plan-pay').click();
+	await expect.poll(async () => (await received('/v1/package')).map((r) => [r.body.package, r.body.waiver])).toEqual([['paperless-80', undefined], ['paperless-80', '1']]);
+	await expect(page.getByTestId('plan-step')).toHaveCount(0);
+	await expect(page.getByTestId('package')).toContainText('Paket gewählt');
+	expect(await received('/v1/subscribe')).toEqual([]);
+});
+
+test('outside the 30 days a plan from the balance is chosen without the declaration, and ending one sends none', async ({ page }) => {
+	test.setTimeout(90_000);
+	await openApp(page, { plan: true, fromBalance: true });
+	page.on('dialog', (d) => d.accept());
+	await page.getByText('Aufladen, Stunden dazukaufen, Paket ändern').click();
+	await page.getByTestId('plan-change').click();
+	await page.getByTestId('plan-paperless-80').click();
+	await page.getByTestId('v2-confirm-yes').click();
+	await expect(page.getByTestId('package')).toContainText('Paket gewählt');
+	await expect(page.getByTestId('plan-step')).toHaveCount(0);
+	await page.getByTestId('plan-end').click();
+	await expect.poll(async () => (await received('/v1/package')).map((r) => r.body)).toEqual([expect.objectContaining({ package: 'paperless-80' }), expect.objectContaining({ package: null })]);
+	for (const r of await received('/v1/package')) expect(r.body).not.toHaveProperty('waiver');
 });

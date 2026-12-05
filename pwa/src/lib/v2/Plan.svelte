@@ -143,17 +143,17 @@
 				{/if}
 				<div class="plans">
 					{#each k.plans as p (p.id)}
-						<button class="plan-choice" class:current={balance.plan?.id === p.id} class:picked={!balance.plan && k.pickedPlan === p.id} aria-pressed={balance.plan ? undefined : k.pickedPlan === p.id} onclick={() => (balance?.plan ? k.plan(p.id) : k.pickPlan(p.id))} disabled={k.busy || balance.plan?.id === p.id || (!balance.plan && !k.termsRead)} data-testid={`plan-${p.id}`}>
+						<button class="plan-choice" class:current={balance.plan?.id === p.id} class:picked={k.pickedPlan === p.id} aria-pressed={balance.plan ? undefined : k.pickedPlan === p.id} onclick={() => (balance?.plan ? k.plan(p.id) : k.pickPlan(p.id))} disabled={k.busy || balance.plan?.id === p.id || (!balance.plan && !k.termsRead)} data-testid={`plan-${p.id}`}>
 							{#if k.recommended === p.id}<em class="badge">{x.recommended}</em>{/if}
 							<span>{x.planName(p.hours, p.hours >= 720)}</span><strong data-testid={`plan-price-${p.id}`}>{k.euro(balance.plan ? p.priceCredits : k.planTotal(p))}</strong><small class="hint">{k.perWeek(p.hours)}{k.included(p) ? x.tagIncluded : !balance.plan && k.withBackup && k.backupSold ? x.tagWith : ''}</small>
 						</button>
 					{/each}
 				</div>
-				{#if !balance.plan && k.pickedPlan}
+				{#if k.pickedPlan}
 					{@const chosen = planOf(k.pickedPlan, k.plans)}
 					<div class="step" data-testid="plan-step">
-						{#if chosen}<p>{$t.buy.step.for(`${x.planName(chosen.hours, chosen.hours >= 720)}, ${k.euro(k.planTotal(chosen))}`)}</p>{/if}
-						<Waiver withdrawal={k.withdrawal} bind:checked={k.waivedPlan} testid="plan-waiver" />
+						{#if chosen}<p>{$t.buy.step.for(`${x.planName(chosen.hours, chosen.hours >= 720)}, ${k.euro(balance.plan ? chosen.priceCredits : k.planTotal(chosen))}`)}</p>{/if}
+						<Waiver withdrawal={k.withdrawal} bind:checked={k.waivedPlan} wanted={k.waiverWanted} testid="plan-waiver" />
 						<button class="cta" onclick={k.payPlan} disabled={k.busy || k.planBlocked} data-testid="plan-pay">{$t.buy.paid}</button>
 						<button class="lnk" onclick={k.dropPlan} disabled={k.busy} data-testid="plan-step-cancel">{$t.buy.step.cancel}</button>
 					</div>
