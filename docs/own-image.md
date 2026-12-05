@@ -297,8 +297,8 @@ docker run --rm --network none -v "$PWD/check-container.mjs:/opt/builder/check-c
   image was restored in full in an own image (build paid by the app's
   address).
 - **The builder fixed in the app** (`BUILDER` in
-  `pwa/src/lib/own-image.js`) was published on 2026-11-20 for the plain
-  image `7b2626…` (main b2ba00c) and deleted again; its volumes
+  `pwa/src/lib/own-image.js`) was published on 2026-12-05 for the plain
+  image `82ce75…` (main 0b9923b) and deleted again; its volumes
   stay. A new plain image needs a new publication and a new `BUILDER`.
 
 ## A builder for each build
