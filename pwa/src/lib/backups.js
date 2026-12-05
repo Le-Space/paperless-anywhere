@@ -453,6 +453,8 @@ export function retentionFor(network, set) {
  * @type {readonly string[]}
  */
 export const INCREMENTAL_IMAGES = Object.freeze([
+	// Plain image of main 0b9923b, backup tool f4df5d7 (2026-12-05).
+	'82ce75ee36f9e65d9754e6a03b5af5c0cca70436fd34a4a960eb04f7fb971339',
 	// Plain image of main b2ba00c, backup tool f4df5d7 (2026-11-20).
 	'7b2626932498820842ecb5f3c3136a11acf5f4f2e490218ac4b8f0e1851fbdb7',
 	// Plain image of main cb933b9 backup tool f4df5d7 (2026-11-19).
@@ -485,6 +487,8 @@ export const OLD_PART_LIMIT = 1_000_000_000;
  * @type {readonly string[]}
  */
 export const FULL_PART_IMAGES = Object.freeze([
+	// Plain image of main 0b9923b (2026-12-05).
+	'82ce75ee36f9e65d9754e6a03b5af5c0cca70436fd34a4a960eb04f7fb971339',
 	// Plain image of main b2ba00c (2026-11-20).
 	'7b2626932498820842ecb5f3c3136a11acf5f4f2e490218ac4b8f0e1851fbdb7',
 	// Plain image of main cb933b9 (2026-11-19).

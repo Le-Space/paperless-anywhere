@@ -32,13 +32,12 @@ import { sha256Hex } from './vm.js';
  * @type {null | { route?: string, program?: Record<string, any>, crn?: string, measurements: string[], policy: number | string, vprogram?: string, plain: { sha256: string, store?: string, commit?: string } }}
  */
 export const BUILDER = {
-	// Published 2026-11-20 (workflow "Image builder on Aleph", run 44743290469,
-	// V-PROGRAM 0770570a…) for the plain image of rootfs run 44733088048
-	// (main b2ba00c: the status page does not wait for Caddy, the fixed address
-	// or a restore, #409; no swap claimed, #410; the backup loop waits for a
-	// restore, #411; a fixed address takes the backup's certificate before it
-	// orders one, #413), attested: its volumes stay on Aleph, and each build
-	// starts a V-PROGRAM from this content.
+	// Published 2026-12-05 (workflow "Image builder on Aleph", run 47513753686,
+	// V-PROGRAM f3e65e64…, deleted again in run 47514528612) for the plain image
+	// of rootfs run 47513306214 (main 0b9923b: auto-stop after a quiet time or
+	// at a daily hour, #431; the VM forgets itself after its own stop and
+	// backup, #434; no swap file, #418), attested: its volumes stay on Aleph,
+	// and each build starts a V-PROGRAM from this content.
 	program: {
 		allow_amend: false,
 		environment: {
@@ -70,14 +69,14 @@ export const BUILDER = {
 				{
 					platform: 'sev_snp',
 					registers: {
-						launch: '9bd03334ae8d4ec68494f691e082d012e62a07e843b6d4c9a47868dd9309a6e05b040063c37dd538fe9d377c1b09ff48'
+						launch: '0056bdf3940d2299d11e88bf7f83e7ebab0b5c33a2acd4d00d26b4082c8f5251ccae51d1746d1fca7dbaf6e5a18cdeb3'
 					},
 					vcpu_type: 'EPYC-Genoa'
 				},
 				{
 					platform: 'sev_snp',
 					registers: {
-						launch: '545dd8c235b56270bbb0970fd48293419fb80616a33bfa23f71e39207e90cabe4b65af614b7f4aebd6164ae787cbd163'
+						launch: '13257c1649e4e3ea4e221b5e9be6834b2c8cf06e575113828dec6e857191d626c0fae72aa6b6617bc3896b166b69e097'
 					},
 					vcpu_type: 'EPYC-v4'
 				}
@@ -87,27 +86,27 @@ export const BUILDER = {
 		volumes: [
 			{
 				comment: '',
-				hash_tree: '12da276ab36a9e1b088e4de94e1e218470c66a6bd257138e32e9ef121deb0007',
-				ref: '10e24d37c09a4a307070e7326da95847dff3cbdc867ea4ecd7f46c09e72e20ac',
-				roothash: '89ae09fb09378e21983c7ab8b05fa3c4714bbb299bb3dcd25da8f8ddab632228'
+				hash_tree: '613b557730f8e6fd99576b059bef0061db8b626435ab5531cf85c25c1322a53c',
+				ref: '8dfd9ffad22418e8c6cae9aa48cf28904b6924ab8821b730dedc1d0de7152952',
+				roothash: 'ff7939d0545b6a7a843965dcedf99545d09fe4e4dabc7128acf39bb41f311dc0'
 			}
 		],
 		workload: {
-			hash_tree: '599e70d60a0f5c0e8870f4702fed5c0340c5476d65b03f3b20e64b8982c38a9c',
-			ref: 'ecbb3b048d03c584504eee54901be47581e0be82df5712c9b3a32c9cebcbed94',
-			roothash: '9b0fc3e4b27eb4fe0133614e5d6bc480c72db4b834ac4241938b202b9310a7ad'
+			hash_tree: '241efdbf4f241a094c4f75959d911d9a32a54e5c9146d128ab18cf698a8320d4',
+			ref: '01dfe00bf8956d1cc5caab7f184e5427befb34f7a633dc36f099fa41a9db7e1b',
+			roothash: 'c402ae08f0590e4d80f2ee2528b7db6ce3f723012fe7a3be5247e18bb102aa1f'
 		}
 	},
 	crn: '01a3143b384ca43a3af338031b03ae86c0a4e139a24b848475d3ddb9bfbce8fa',
 	measurements: [
-		'9bd03334ae8d4ec68494f691e082d012e62a07e843b6d4c9a47868dd9309a6e05b040063c37dd538fe9d377c1b09ff48',
-		'545dd8c235b56270bbb0970fd48293419fb80616a33bfa23f71e39207e90cabe4b65af614b7f4aebd6164ae787cbd163'
+		'0056bdf3940d2299d11e88bf7f83e7ebab0b5c33a2acd4d00d26b4082c8f5251ccae51d1746d1fca7dbaf6e5a18cdeb3',
+		'13257c1649e4e3ea4e221b5e9be6834b2c8cf06e575113828dec6e857191d626c0fae72aa6b6617bc3896b166b69e097'
 	],
 	policy: 196608,
 	plain: {
-		sha256: '7b2626932498820842ecb5f3c3136a11acf5f4f2e490218ac4b8f0e1851fbdb7',
-		store: '13b392629146799b91efd3b6716809e89e404947577daa82e192bd387e70193c',
-		commit: 'b2ba00cc160690baf3ddbb9579daa82c39fc9976'
+		sha256: '82ce75ee36f9e65d9754e6a03b5af5c0cca70436fd34a4a960eb04f7fb971339',
+		store: 'd0be1633d97aefd663dd36f15b323639253bec86b3b524beab444fa0798bd7ae',
+		commit: '0b9923b7a4407c5d93f4e2350199c7cb66a9533b'
 	}
 };
 
