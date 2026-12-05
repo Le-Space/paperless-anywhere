@@ -12,6 +12,7 @@ export const credits = {
 		planHours: (/** @type {number} */ hours, /** @type {boolean} */ always) => (always ? 'Dauerbetrieb' : `${hours} Stunden`),
 		codes: {
 			NO_PLAN: 'Dafür braucht es ein laufendes Paket: erst ein Paket wählen.',
+			PLAN_WITHDRAWN: 'Innerhalb von 30 Tagen nach einem widerrufenen Paket lässt sich ein neues Paket nur mit der Erklärung zum Widerrufsrecht wählen. Bitte das Kästchen unten ankreuzen und noch einmal bestätigen.',
 			TREASURY_OFF: 'Le Space Credits können gerade keine Aleph-Credits ausgeben. Später noch einmal versuchen.',
 			REFUSED: 'Aleph hat die Gutschrift abgelehnt. Später noch einmal versuchen.',
 			CAP: 'Le Space hat gerade nicht genug Aleph-Credits vorrätig. Später noch einmal versuchen.',
@@ -106,6 +107,7 @@ export const credits = {
 		planHours: (/** @type {number} */ hours, /** @type {boolean} */ always) => (always ? 'Always on' : `${hours} hours`),
 		codes: {
 			NO_PLAN: 'This needs a running package: choose a package first.',
+			PLAN_WITHDRAWN: 'Within 30 days after a withdrawn package, a new package can only be chosen with the declaration on the right of withdrawal. Please tick the box below and confirm once more.',
 			TREASURY_OFF: 'Le Space Credits cannot hand out Aleph credits right now. Try again later.',
 			REFUSED: 'Aleph refused the credit. Try again later.',
 			CAP: 'Le Space does not have enough Aleph credits in stock right now. Try again later.',

@@ -457,12 +457,17 @@ async function send(master, method, path, body, { baseUrl = CREDITS_URL, fetch: 
 /**
  * Choose a monthly package, or end it with null (at the period's end;
  * nothing is refunded mid-period).
+ * `waiver`: the declaration's version, only when its box is ticked (waiverOf):
+ * the plan then starts within the withdrawal period, and a withdrawal keeps
+ * the share already provided (§ 357a Abs. 2 BGB, le-space-credits#119).
+ * Within 30 days after a withdrawn plan the service wants it: 409
+ * PLAN_WITHDRAWN. Ending a plan sends none.
  * @param {Uint8Array} master @param {string | null} planId
- * @param {{ baseUrl?: string, fetch?: typeof fetch }} [options]
+ * @param {{ waiver?: string, baseUrl?: string, fetch?: typeof fetch }} [options]
  * @returns {Promise<{ package: string | null, periodStart: string | null, periodEnd: string | null }>}
  */
-export async function choosePlan(master, planId, options) {
-	const r = await send(master, 'PUT', '/v1/package', { package: planId }, options);
+export async function choosePlan(master, planId, { waiver, ...options } = {}) {
+	const r = await send(master, 'PUT', '/v1/package', { package: planId, ...(planId && waiver ? { waiver } : {}) }, options);
 	return { package: r?.package ?? null, periodStart: r?.period_start ?? null, periodEnd: r?.period_end ?? null };
 }
 

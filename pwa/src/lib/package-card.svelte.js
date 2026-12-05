@@ -92,19 +92,36 @@ export function createPackageCard(p) {
 	readWithdrawal();
 	// Unticked for every subscription: it is the declaration for this one.
 	let waivedPlan = $state(false);
+	// The service refused the plan without the declaration (412 WAIVER, or
+	// 409 PLAN_WITHDRAWN within 30 days after a withdrawn plan): its box is
+	// highlighted until it is ticked or the step goes.
+	let waiverWanted = $state(false);
 	const planBlocked = $derived(!termsRead || (Boolean(withdrawal) && !waivedPlan));
 	// The package chosen first; its declaration shows below the cards, then the payment.
+	// With a running plan the step opens only when the service wants the declaration for a change.
 	let pickedPlan = $state('');
 	const pickPlan = (/** @type {string} */ id) => ((pickedPlan = id), (waivedPlan = false), preparing.set('plan'));
-	const dropPlan = () => ((pickedPlan = ''), (waivedPlan = false), preparing.set(''));
+	const dropPlan = () => ((pickedPlan = ''), (waivedPlan = false), (waiverWanted = false), preparing.set(''));
 	// Another purchase chosen: this one's declaration goes, unticked.
 	$effect(() => {
-		if (preparingNow.current !== 'plan') (pickedPlan = ''), (waivedPlan = false);
+		if (preparingNow.current !== 'plan') (pickedPlan = ''), (waivedPlan = false), (waiverWanted = false);
+	});
+	$effect(() => {
+		if (waivedPlan) waiverWanted = false;
 	});
 	const payPlan = async () => {
-		await subscribe(pickedPlan);
+		await (balance?.plan ? changePlan(pickedPlan) : subscribe(pickedPlan));
 		if (!error) dropPlan();
 	};
+	/** The service wants the declaration for this plan: its step, the box highlighted. @param {string} id */
+	const askWaiver = (id) => {
+		preparing.set('plan');
+		pickedPlan = id;
+		waivedPlan = false;
+		waiverWanted = true;
+	};
+	/** A 409 PLAN_WITHDRAWN or a 412 WAIVER from the service. @param {unknown} e */
+	const wantsWaiver = (e) => e instanceof WaiverError || /** @type {{ code?: string } | null} */ (e)?.code === 'PLAN_WITHDRAWN';
 	// The app's own cancel page, open in place (§ 312k BGB). It keeps the plan
 	// it was opened for, so the confirmation stays when the balance changes.
 	/** @type {{ plan: NonNullable<NonNullable<typeof balance>['plan']>, current: typeof current } | null} */
@@ -172,15 +189,35 @@ export function createPackageCard(p) {
 	// `yes`: the answer's own words where it concludes a paid purchase (§ 312j Abs. 3 BGB).
 	const ask = async (/** @type {string} */ question, /** @type {string | undefined} */ yes = undefined) => (p.confirm ? p.confirm(question, yes) : window.confirm(question));
 	const plan = async (/** @type {string | null} */ id) => {
+		// The declaration's step is open: another package moves it there.
+		if (id && pickedPlan) return pickPlan(id);
 		if (id === null && !(await ask(tr().pkg.endConfirm))) return;
 		// A change of package is asked first, with what it costs.
 		const next = id === null ? null : planOf(id, plans);
 		if (next && !(await ask(tr().pkg.changeConfirm(tr().pkg.upgrade(next.hours, next.hours >= 720, euro(next.priceCredits))), tr().buy.paid))) return;
+		if (id) return changePlan(id);
 		act(async () => {
-			const r = await choosePlan(master, id);
-			return id ? tr().pkg.chosen(day(r.periodEnd)) : tr().pkg.endsWithPeriod;
+			await choosePlan(master, null);
+			return tr().pkg.endsWithPeriod;
 		});
 	};
+	// A package from the balance, with the declaration when its box is ticked
+	// (le-space-credits#119). Without it the service may want it (409
+	// PLAN_WITHDRAWN): the declaration's step then opens for this package.
+	const changePlan = (/** @type {string} */ id) =>
+		act(async () => {
+			const waiver = waiverOf(withdrawal, waivedPlan);
+			try {
+				const r = await choosePlan(master, id, waiver);
+				return tr().pkg.chosen(day(r.periodEnd));
+			} catch (e) {
+				if (wantsWaiver(e)) {
+					if (e instanceof WaiverError) readWithdrawal();
+					askWaiver(id);
+				}
+				throw e;
+			}
+		});
 	/** @type {import("$lib/StripeCheckout.svelte").default | undefined} */
 	let checkout = $state();
 	// A package is a Stripe subscription: card, monthly invoice, cancel in the
@@ -200,6 +237,7 @@ export function createPackageCard(p) {
 			} catch (e) {
 				if (e instanceof WaiverError) {
 					readWithdrawal();
+					askWaiver(id);
 					throw e;
 				}
 				const msg = e instanceof Error ? e.message : String(e);
@@ -207,8 +245,16 @@ export function createPackageCard(p) {
 				const failure = /** @type {{ code?: string, status?: number } | null} */ (e);
 				if (!(failure?.code === 'PRICE_TAX' || failure?.code === 'STRIPE_OFF' || failure?.status === 404)) throw e;
 				if (!(await ask(tr().pkg.fromBalanceConfirm(msg), tr().buy.paid))) return '';
-				const r = await choosePlan(master, id);
-				return tr().pkg.chosenFromBalance(day(r.periodEnd));
+				try {
+					const r = await choosePlan(master, id, waiver);
+					return tr().pkg.chosenFromBalance(day(r.periodEnd));
+				} catch (err) {
+					if (wantsWaiver(err)) {
+						if (err instanceof WaiverError) readWithdrawal();
+						askWaiver(id);
+					}
+					throw err;
+				}
 			}
 			const outcome = await checkout?.pay(secret);
 			if (outcome === 'closed') return tr().pkg.notSubscribed;
@@ -342,6 +388,7 @@ export function createPackageCard(p) {
 		get waivedPlan() { return waivedPlan; },
 		set waivedPlan(v) { waivedPlan = v; },
 		get planBlocked() { return planBlocked; },
+		get waiverWanted() { return waiverWanted; },
 		get pickedPlan() { return pickedPlan; },
 		set pickedPlan(v) { pickedPlan = v; },
 		pickPlan,

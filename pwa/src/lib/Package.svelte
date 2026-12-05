@@ -164,17 +164,17 @@
 			{/if}
 			<div class="plans">
 				{#each plans as p (p.id)}
-					<button class="plan-choice" class:current={balance.plan?.id === p.id} class:picked={!balance.plan && pickedPlan === p.id} aria-pressed={balance.plan ? undefined : pickedPlan === p.id} onclick={() => (balance?.plan ? plan(p.id) : pickPlan(p.id))} disabled={busy || balance.plan?.id === p.id || (!balance.plan && !termsRead)} data-testid={`plan-${p.id}`}>
+					<button class="plan-choice" class:current={balance.plan?.id === p.id} class:picked={pickedPlan === p.id} aria-pressed={balance.plan ? undefined : pickedPlan === p.id} onclick={() => (balance?.plan ? plan(p.id) : pickPlan(p.id))} disabled={busy || balance.plan?.id === p.id || (!balance.plan && !termsRead)} data-testid={`plan-${p.id}`}>
 						{#if recommended === p.id}<em class="badge">{x.recommended}</em>{/if}
 						<span>{x.planName(p.hours, p.hours >= 720)}</span><strong data-testid={`plan-price-${p.id}`}>{euro(balance.plan ? p.priceCredits : planTotal(p))}</strong><small class="hint">{perWeek(p.hours)}{included(p) ? x.tagIncluded : !balance.plan && withBackup && backupSold ? x.tagWith : ''}</small>
 					</button>
 				{/each}
 			</div>
-			{#if !balance.plan && pickedPlan}
+			{#if pickedPlan}
 				{@const chosen = planOf(pickedPlan, plans)}
 				<div class="step" data-testid="plan-step">
-					{#if chosen}<p class="hint">{$t.buy.step.for(`${x.planName(chosen.hours, chosen.hours >= 720)}, ${euro(planTotal(chosen))}`)}</p>{/if}
-					<Waiver {withdrawal} bind:checked={k.waivedPlan} testid="plan-waiver" />
+					{#if chosen}<p class="hint">{$t.buy.step.for(`${x.planName(chosen.hours, chosen.hours >= 720)}, ${euro(balance.plan ? chosen.priceCredits : planTotal(chosen))}`)}</p>{/if}
+					<Waiver {withdrawal} bind:checked={k.waivedPlan} wanted={k.waiverWanted} testid="plan-waiver" />
 					<p class="row"><button class="small" onclick={payPlan} disabled={busy || planBlocked} data-testid="plan-pay">{$t.buy.paid}</button> <button class="link" onclick={dropPlan} disabled={busy} data-testid="plan-step-cancel">{$t.buy.step.cancel}</button></p>
 				</div>
 			{/if}
