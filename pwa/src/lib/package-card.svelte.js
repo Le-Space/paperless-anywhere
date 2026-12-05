@@ -96,9 +96,11 @@ export function createPackageCard(p) {
 	// 409 PLAN_WITHDRAWN within 30 days after a withdrawn plan): its box is
 	// highlighted until it is ticked or the step goes.
 	let waiverWanted = $state(false);
-	const planBlocked = $derived(!termsRead || (Boolean(withdrawal) && !waivedPlan));
+	// A first package (a subscription) needs the declaration; a change from the
+	// balance offers it and needs it only when the service asked for it.
+	const planBlocked = $derived(!termsRead || (Boolean(withdrawal) && !waivedPlan && (!balance?.plan || waiverWanted)));
 	// The package chosen first; its declaration shows below the cards, then the payment.
-	// With a running plan the step opens only when the service wants the declaration for a change.
+	// A change of a running package takes the same step: the declaration is offered up front.
 	let pickedPlan = $state('');
 	const pickPlan = (/** @type {string} */ id) => ((pickedPlan = id), (waivedPlan = false), preparing.set('plan'));
 	const dropPlan = () => ((pickedPlan = ''), (waivedPlan = false), (waiverWanted = false), preparing.set(''));
@@ -115,6 +117,7 @@ export function createPackageCard(p) {
 	};
 	/** The service wants the declaration for this plan: its step, the box highlighted. @param {string} id */
 	const askWaiver = (id) => {
+		choosing = true;
 		preparing.set('plan');
 		pickedPlan = id;
 		waivedPlan = false;
@@ -191,11 +194,9 @@ export function createPackageCard(p) {
 	const plan = async (/** @type {string | null} */ id) => {
 		// The declaration's step is open: another package moves it there.
 		if (id && pickedPlan) return pickPlan(id);
-		if (id === null && !(await ask(tr().pkg.endConfirm))) return;
-		// A change of package is asked first, with what it costs.
-		const next = id === null ? null : planOf(id, plans);
-		if (next && !(await ask(tr().pkg.changeConfirm(tr().pkg.upgrade(next.hours, next.hours >= 720, euro(next.priceCredits))), tr().buy.paid))) return;
-		if (id) return changePlan(id);
+		// A change of package: its step, with what it costs and the declaration offered.
+		if (id) return ((choosing = true), pickPlan(id));
+		if (!(await ask(tr().pkg.endConfirm))) return;
 		act(async () => {
 			await choosePlan(master, null);
 			return tr().pkg.endsWithPeriod;
