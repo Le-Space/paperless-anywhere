@@ -119,9 +119,13 @@ test('a plan from the balance sends the declaration, and within 30 days after a 
 	page.on('dialog', (d) => d.accept());
 	await page.getByText('Aufladen, Stunden dazukaufen, Paket ändern').click();
 	await page.getByTestId('plan-change').click();
-	// A change without the declaration: the service refuses it, the step opens for it with the box highlighted.
+	// A change opens its step with the declaration offered, unticked; without it the service refuses, and the box is highlighted.
 	await page.getByTestId('plan-paperless-80').click();
-	await page.getByTestId('v2-confirm-yes').click();
+	await expect(page.getByTestId('plan-step')).toContainText('80 Stunden im Monat');
+	await expect(page.getByTestId('plan-waiver-box')).not.toBeChecked();
+	await expect(page.getByTestId('plan-waiver')).not.toHaveAttribute('data-wanted');
+	await expect(page.getByTestId('plan-pay')).toHaveText('Jetzt kostenpflichtig kaufen');
+	await page.getByTestId('plan-pay').click();
 	await expect.poll(async () => (await received('/v1/package')).map((r) => [r.body.package, r.body.waiver])).toEqual([['paperless-80', undefined]]);
 	await expect(page.getByTestId('package')).toContainText('Innerhalb von 30 Tagen nach einem widerrufenen Paket');
 	await expect(page.getByTestId('plan-step')).toContainText('80 Stunden im Monat');
@@ -146,10 +150,32 @@ test('outside the 30 days a plan from the balance is chosen without the declarat
 	await page.getByText('Aufladen, Stunden dazukaufen, Paket ändern').click();
 	await page.getByTestId('plan-change').click();
 	await page.getByTestId('plan-paperless-80').click();
-	await page.getByTestId('v2-confirm-yes').click();
+	await expect(page.getByTestId('plan-waiver-box')).not.toBeChecked();
+	await page.getByTestId('plan-pay').click();
 	await expect(page.getByTestId('package')).toContainText('Paket gewählt');
 	await expect(page.getByTestId('plan-step')).toHaveCount(0);
 	await page.getByTestId('plan-end').click();
 	await expect.poll(async () => (await received('/v1/package')).map((r) => r.body)).toEqual([expect.objectContaining({ package: 'paperless-80' }), expect.objectContaining({ package: null })]);
 	for (const r of await received('/v1/package')) expect(r.body).not.toHaveProperty('waiver');
+});
+
+test('a change of package offers the declaration up front, and a ticked box goes with the first request', async ({ page }) => {
+	test.setTimeout(90_000);
+	await openApp(page, { plan: true, fromBalance: true });
+	page.on('dialog', (d) => d.accept());
+	await page.getByText('Aufladen, Stunden dazukaufen, Paket ändern').click();
+	await page.getByTestId('plan-change').click();
+	await page.getByTestId('plan-paperless-80').click();
+	await expect(page.getByTestId('plan-step')).toContainText('80 Stunden im Monat');
+	await expect(page.getByTestId('plan-pay')).toBeEnabled();
+	await page.getByTestId('plan-waiver-box').check();
+	await page.getByTestId('plan-pay').click();
+	await expect(page.getByTestId('package')).toContainText('Paket gewählt');
+	expect((await received('/v1/package')).map((r) => [r.body.package, r.body.waiver])).toEqual([['paperless-80', '1']]);
+	// Cancelled instead: nothing goes to the service.
+	await page.getByTestId('plan-change').click();
+	await page.getByTestId('plan-paperless-30').click();
+	await page.getByTestId('plan-step-cancel').click();
+	await expect(page.getByTestId('plan-step')).toHaveCount(0);
+	expect(await received('/v1/package')).toHaveLength(1);
 });
