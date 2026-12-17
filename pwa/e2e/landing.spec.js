@@ -415,6 +415,29 @@ test('the FAQ says how a voucher is redeemed and how the documents come out with
 	await expect(page.locator('#faq details', { hasText: 'Can I get at my documents without Le Space?' })).toHaveCount(1);
 });
 
+test('the footer ends like every Le Space site: contact, OpenPGP key, accounts in order, signature', async ({ page }) => {
+	await page.context().route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
+	for (const [path, made, key, home] of /** @type {const} */ ([
+		['/', 'Gebaut mit', 'OpenPGP-Schlüssel', 'https://le-space.de/de/'],
+		['/en/', 'Made with', 'OpenPGP key', 'https://le-space.de/']
+	])) {
+		await page.goto(path);
+		const contact = page.getByTestId('footer-contact');
+		await expect(contact.getByRole('link', { name: 'info@le-space.de' })).toHaveAttribute('href', 'mailto:info@le-space.de');
+		await expect(page.getByTestId('footer-pgp')).toHaveText(`${key} 5C80 6D5F 74B5 2B33`);
+		await expect(page.getByTestId('footer-pgp')).toHaveAttribute('href', 'https://le-space.de/openpgp/info-le-space-de.asc');
+		await expect(page.getByTestId('footer-pgp')).toHaveAttribute('title', /D34D EC8E 718A BDD8 E3FC 73F1 5C80 6D5F 74B5 2B33$/);
+		const accounts = await page.getByTestId('footer-socials').getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('aria-label')));
+		expect(accounts).toEqual(['Telegram', 'GitHub', 'X', 'Bluesky']);
+		const signature = page.getByTestId('footer-signature');
+		await expect(signature).toContainText(made);
+		await expect(signature.getByRole('link', { name: 'Le Space', exact: true })).toHaveAttribute('href', home);
+		await expect(page.getByTestId('footer-company')).toHaveText(/^© \d{4} Le Space UG \(haftungsbeschränkt\)$/);
+	}
+	await page.setViewportSize({ width: 375, height: 800 });
+	expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
 test('the footers of /, /en/ and /lizenzen/ name the build: release, time in UTC, commit, in the delivered HTML', async ({ page, request }) => {
 	await page.context().route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
 	const version = process.env.PAPERLESS_VERSION || 'dev';
