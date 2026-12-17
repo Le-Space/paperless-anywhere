@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { privateKeyToAccount } from 'viem/accounts';
 import { alephPrivateKey } from './keys/derive.js';
-import { buildImageForVault, forgetOldImage } from './own-image-build.js';
+import { buildImageForVault, forgetOldImage, settleClosedBuild } from './own-image-build.js';
 
 const master = new Uint8Array(32).fill(7);
 const program = { verification: { measurements: [{ registers: { launch: 'ab'.repeat(48) } }], policy: 196608 } };
@@ -15,6 +15,7 @@ function deps({ types = ['INSTANCE', 'V-PROGRAM', 'STORE', 'FORGET', 'AGGREGATE'
 	return {
 		seen,
 		deps: {
+			lock: { readNote: async () => null, locks: null },
 			authorize: async () => (seen.push('authorize'), { owner: '0x' + 'a'.repeat(40), types }),
 			build: async (_m, what) => (seen.push(what?.quote ? 'quote' : 'charge'), versions.push(what?.version), { ...quote, buildId: 'b1', owner: '0x' + 'a'.repeat(40) }),
 			done: async () => seen.push('done'),
@@ -107,5 +108,71 @@ describe('building the own image for a vault', () => {
 		const gone = async () => ({ status: 'forgotten', message: { type: 'STORE' } });
 		expect(await forgetOldImage(app, '7f'.repeat(32), { read: gone, post })).toBe(false);
 		expect(sent).toEqual([]);
+	});
+});
+
+describe('two windows and one vault', () => {
+	/** Web Locks as a browser has them: one holder per name. */
+	const webLocks = () => {
+		const held = new Set();
+		return {
+			request: async (/** @type {string} */ name, /** @type {any} */ _o, /** @type {(l: any) => Promise<any>} */ fn) => {
+				if (held.has(name)) return fn(null);
+				held.add(name);
+				try {
+					return await fn({ name });
+				} finally {
+					held.delete(name);
+				}
+			}
+		};
+	};
+	const build = (/** @type {any} */ d, /** @type {(p: any) => Promise<void>} */ save = async () => {}) => buildImageForVault({ master, profile: {}, packagePays: true, confirm: () => true, save, builder, deps: d });
+
+	it('the second neither clears away the builder of the first nor starts its own', async () => {
+		const { deps: d } = deps();
+		const cleared = [];
+		/** @type {any} */
+		let note = null;
+		/** @type {any} */
+		let finish;
+		const lock = { locks: webLocks(), browser: 'one', readNote: async () => note, cleanUp: async (/** @type {any} */ n) => void cleared.push(n) };
+		const paid = async (/** @type {any} */ a) => {
+			await a.onStarted('5e'.repeat(32), { buildId: 'b1' });
+			await new Promise((r) => (finish = r));
+			return image;
+		};
+		const first = build({ ...d, lock, paid }, async (p) => void (note = p.ownBuilder));
+		await vi.waitFor(() => expect(finish).toBeTypeOf('function'));
+		expect(note).toMatchObject({ vprogram: '5e'.repeat(32), buildId: 'b1', at: expect.any(String) });
+
+		expect(await settleClosedBuild(master, async () => {}, lock)).toBe('here');
+		const second = deps();
+		await expect(build({ ...second.deps, lock })).rejects.toThrow('schon in einem anderen Tab');
+		expect(second.seen).toEqual([]);
+		expect(cleared).toEqual([]);
+
+		finish();
+		expect(await first).toBe(image);
+		// The first window closed now: its note is cleared away at the next opening.
+		note = { vprogram: '5e'.repeat(32), browser: 'one', at: new Date().toISOString() };
+		expect(await settleClosedBuild(master, async () => {}, lock)).toBe('cleaned');
+		expect(cleared).toEqual([note]);
+	});
+
+	it('says so when another device builds, and charges nothing', async () => {
+		const { seen, deps: d } = deps();
+		const note = { vprogram: '5e'.repeat(32), browser: 'two', at: new Date().toISOString() };
+		await expect(build({ ...d, lock: { locks: webLocks(), browser: 'one', readNote: async () => note } })).rejects.toThrow('auf einem anderen Gerät');
+		expect(seen).toEqual([]);
+	});
+
+	it('keeps an unreported end without a time, so that any window settles it at once', async () => {
+		const { deps: d } = deps();
+		/** @type {any[]} */
+		const saved = [];
+		const paid = async (/** @type {any} */ a) => (await a.onUndelivered({ buildId: 'b1', program: '5e'.repeat(32), ok: true, payer: null }), image);
+		await build({ ...d, paid }, async (p) => void saved.push(p.ownBuilder));
+		expect(saved[0]).toEqual({ vprogram: '5e'.repeat(32), payer: null, buildId: 'b1', ok: true });
 	});
 });
