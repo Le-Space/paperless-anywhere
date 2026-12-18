@@ -19,7 +19,7 @@ export const first = {
 		busy: 'Gerade läuft schon etwas in der Paperless-Karte. Bitte kurz warten und dann noch einmal.',
 		noCard: 'Die Paperless-Karte ist gerade nicht bereit. Bitte die Seite neu laden.',
 		stations: {
-			wake: { label: 'Build-Dienst', duration: 'ca. 4 Min.', title: 'Dein persönlicher Build-Dienst wacht auf', text: 'Eine vertrauliche Maschine startet nur für dich. Das dauert ein paar Minuten – genau richtig für einen Kaffee.', mini: 'Dein Build-Dienst wacht auf' },
+			wake: { label: 'Build-Dienst', duration: 'ca. 4 Min.', title: 'Dein persönlicher Build-Dienst wacht auf', text: 'Eine Confidential VM startet nur für dich. Das dauert ein paar Minuten – genau richtig für einen Kaffee.', mini: 'Dein Build-Dienst wacht auf' },
 			check: { label: 'Echtheit', duration: 'wenige Sekunden', title: 'Echtheit bestätigt!', text: 'Der AMD-Prozessor bestätigt: Hier läuft genau der veröffentlichte Code. Erst jetzt geht deine Passphrase auf die Reise.', mini: 'Echtheit wird bestätigt' },
 			seal: { label: 'Siegel', duration: 'ca. 2 Min.', title: 'Dein Image wird versiegelt', text: 'Mit einer Passphrase, die nur dein Tresor kennt. Nicht Le Space, nicht der Knoten – nur du.', mini: 'Dein Image wird versiegelt' },
 			fetch: { label: 'Abholen', duration: 'ca. 9 Min.', title: 'Dein Image kommt zu dir', text: 'Stück für Stück, über geprüfte Verbindungen. Jedes Stück landet sicher bei dir.', mini: 'Dein Image kommt zu dir' },
@@ -29,7 +29,7 @@ export const first = {
 		measured: 'Hardware-Prüfung bestanden',
 		sub: {
 			ask: 'Build-Dienst angefordert (V-PROGRAM, von deiner App signiert)',
-			boot: 'Ein vertraulicher Knoten startet die VM des Build-Dienstes',
+			boot: 'Ein Confidential-Knoten startet die VM des Build-Dienstes',
 			answer: 'Der Build-Dienst meldet sich',
 			relay: 'Verbindung über den Relay steht (er sieht nur Verschlüsseltes)',
 			report: 'Bericht des AMD-Prozessors empfangen, Zertifikatskette von AMD geprüft',
@@ -54,7 +54,7 @@ export const first = {
 		retryNote: 'Die Verbindung ist abgerissen – kein Problem: Dein Image ist schon da, nur das Hochladen läuft noch einmal.',
 		rate: (/** @type {string} */ r) => `${r} MiB/s`,
 		flowTitle: 'Was gerade wohin fließt',
-		nodes: { browser: 'Dein Browser', relay: 'Relay', node: 'Vertraulicher Knoten', aleph: 'Aleph-Speicher', filecoin: 'Filecoin' },
+		nodes: { browser: 'Dein Browser', relay: 'Relay', node: 'Confidential-Knoten', aleph: 'Aleph-Speicher', filecoin: 'Filecoin' },
 		flow: { program: 'Auftrag für den Build-Dienst', report: 'Bericht des Prozessors', passphrase: 'Passphrase, verschlüsselt', pieces: 'Stücke deines versiegelten Images', image: 'Dein versiegeltes Image', instance: 'Auftrag für deine VM', vmReport: 'Bericht des Prozessors deiner VM', backup: 'Deine Sicherung', unlockKey: 'Schlüssel zum Entsperren' },
 		marks: {
 			measuring: 'misst…', measured: 'gemessen', attested: 'Bericht geprüft', mismatch: 'stimmt nicht',
@@ -68,7 +68,7 @@ export const first = {
 		evidence: { commit: 'Quelltext-Stand', plain: 'Ausgangs-Image (SHA-256)', expected: 'Erwarteter Messwert (in der App)', vprogram: 'Build-Dienst (V-PROGRAM)', node: 'Knoten', relay: 'Relay', measured: 'Gemessen vom AMD-Prozessor', cid: 'Inhaltsadresse deines Images', store: 'Dein Image bei Aleph (STORE)', instance: 'Deine VM (INSTANCE)', vmMeasured: 'Messwert deiner VM (AMD)' },
 		matches: 'stimmt',
 		hardwareTitle: 'Die Hardware dahinter',
-		hardware: { sev: 'AMD SEV-SNP: vertrauliche VMs', epyc: 'AMD-EPYC-Prozessoren' },
+		hardware: { sev: 'AMD SEV-SNP: Confidential VMs', epyc: 'AMD-EPYC-Prozessoren' },
 		fetched: (/** @type {number} */ pct) => `${pct} % abgeholt`,
 		share: (/** @type {number} */ pct) => `${pct} % geschafft`,
 		left: (/** @type {number} */ s) => `noch ca. ${min(s)} Min.`,

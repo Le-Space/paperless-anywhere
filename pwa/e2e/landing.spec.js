@@ -38,6 +38,9 @@ test('the first page says it in one sentence, leads to the app at /app/ and to f
 	await expect(page.getByTestId('point-schedule')).toHaveAttribute('href', '/preise/');
 	// The price a newcomer wants to know, with the way to all of them and to the questions.
 	await expect(page.getByTestId('price-from')).toHaveText('Ab 6,40 € im Monat, Sicherung inklusive.');
+	// The page ends with the way into the app, beside the price.
+	await expect(page.getByTestId('home-closing-start')).toHaveText('Paperless anywhere starten →');
+	await expect(page.getByTestId('home-closing-start')).toHaveAttribute('href', '/app/');
 	await expect(page.getByTestId('home-strip').getByRole('link', { name: 'Alle Preise' })).toHaveAttribute('href', '/preise/');
 	await expect(page.getByTestId('home-strip').getByRole('link', { name: 'Häufige Fragen' })).toHaveAttribute('href', '/fragen/');
 	// The navigation: five pages.
@@ -46,6 +49,8 @@ test('the first page says it in one sentence, leads to the app at /app/ and to f
 	expect(await nav.getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/so-gehts/', '/vertraulich/', '/ausfallsicher/', '/preise/', '/fragen/']);
 	await expect(nav.locator('[aria-current]')).toHaveCount(0);
 	await expect(page.getByTestId('footer-pages').getByRole('link')).toHaveText(['So geht’s', 'Vertraulich', 'Ausfallsicher', 'Preise', 'FAQ']);
+	// The footer says what a visitor gets before it names the providers.
+	await expect(page.locator('footer .built').first()).toHaveText('Deine Dokumente bleiben verschlüsselt, auch während sie verarbeitet werden. Dafür rechnet Paperless anywhere auf Confidential-Knoten von Aleph Cloud und sichert auf Filecoin.');
 
 	await expect(page.getByTestId('footer-terms')).toHaveAttribute('href', 'https://credits.le-space.de/agb');
 	await expect(page.getByTestId('footer-withdrawal')).toHaveText('Widerrufsbelehrung');
@@ -244,9 +249,9 @@ const HOME = {
 	en: { title: 'Paperless anywhere – resilient, confidential, on your schedule', description: /^Paperless anywhere runs resilient/, image: `${SITE}/og-en.png?v=1`, alt: /offered by Le Space: Resilient\./, h1: 'Paperless anywhere runs resilient, confidential and on your schedule.' }
 };
 const PAGES = [
-	{ page: 'home', de: '/', en: '/en/', seoTitle: { de: 'Paperless-ngx vertraulich gehostet – Paperless anywhere', en: 'Confidential Paperless-ngx hosting – Paperless anywhere' }, seoDescription: { de: /^Paperless-ngx in einer vertraulichen VM/, en: /^Paperless-ngx in a confidential VM/ }, types: ['Organization', 'WebSite', 'WebApplication'] },
+	{ page: 'home', de: '/', en: '/en/', seoTitle: { de: 'Paperless-ngx vertraulich gehostet – Paperless anywhere', en: 'Confidential Paperless-ngx hosting – Paperless anywhere' }, seoDescription: { de: /^Paperless-ngx in einer Confidential VM/, en: /^Paperless-ngx in a confidential VM/ }, types: ['Organization', 'WebSite', 'WebApplication'] },
 	{ page: 'how', de: '/so-gehts/', en: '/en/how-it-works/', seoTitle: { de: 'So funktioniert Paperless anywhere – Paperless-ngx starten', en: 'How Paperless anywhere works – start Paperless-ngx' }, seoDescription: { de: /^In vier Schritten zum papierlosen Büro/, en: /^Four steps to your paperless office/ }, h1: { de: 'So geht’s', en: 'How it works' }, alt: { de: /In vier Schritten zum papierlosen Büro\.$/, en: /Four steps to your paperless office\.$/ }, types: ['Organization', 'WebSite', 'WebPage', 'BreadcrumbList'] },
-	{ page: 'confidential', de: '/vertraulich/', en: '/en/confidential/', seoTitle: { de: 'Vertrauliches Paperless-ngx-Hosting, das du nachprüfen kannst', en: 'Confidential Paperless-ngx hosting you can verify' }, seoDescription: { de: /^Paperless-ngx in einer vertraulichen VM \(AMD SEV-SNP\)/, en: /^Paperless-ngx in a confidential VM \(AMD SEV-SNP\)/ }, h1: { de: 'Vertraulich und nachprüfbar', en: 'Confidential and checkable' }, alt: { de: /Nachprüfen ist besser\.$/, en: /Don’t trust\. Verify\.$/ }, types: ['Organization', 'WebSite', 'WebPage', 'BreadcrumbList'] },
+	{ page: 'confidential', de: '/vertraulich/', en: '/en/confidential/', seoTitle: { de: 'Vertrauliches Paperless-ngx-Hosting, das du nachprüfen kannst', en: 'Confidential Paperless-ngx hosting you can verify' }, seoDescription: { de: /^Paperless-ngx in einer Confidential VM \(AMD SEV-SNP\)/, en: /^Paperless-ngx in a confidential VM \(AMD SEV-SNP\)/ }, h1: { de: 'Vertraulich und nachprüfbar', en: 'Confidential and checkable' }, alt: { de: /Nachprüfen ist besser\.$/, en: /Don’t trust\. Verify\.$/ }, types: ['Organization', 'WebSite', 'WebPage', 'BreadcrumbList'] },
 	{ page: 'resilient', de: '/ausfallsicher/', en: '/en/resilience/', seoTitle: { de: 'Ausfallsicheres Paperless-ngx: Knoten mehrerer Betreiber', en: 'Resilient Paperless-ngx: nodes of several operators' }, seoDescription: { de: /^Kein einzelnes Rechenzentrum/, en: /^No single data centre/ }, h1: { de: 'Ausfallsicher: kein einzelnes Rechenzentrum', en: 'Resilient: no single data centre' }, alt: { de: /Kein einzelnes Rechenzentrum\.$/, en: /No single data centre\.$/ }, types: ['Organization', 'WebSite', 'WebPage', 'BreadcrumbList'] },
 	{ page: 'prices', de: '/preise/', en: '/en/prices/', seoTitle: { de: 'Preise: Paperless-ngx gehostet ab 6,40 € im Monat', en: 'Prices: hosted Paperless-ngx from €6.40 a month' }, seoDescription: { de: /^Monatspakete ab 6,40\s€: Stundenpaket oder Dauerbetrieb/, en: /^Monthly packages from €6\.40: a package of hours/ }, h1: { de: 'Preise', en: 'Prices' }, alt: { de: /Monatspakete, Sicherung inklusive\.$/, en: /Monthly packages, backup included\.$/ }, types: ['Organization', 'WebSite', 'WebPage', 'BreadcrumbList', 'WebApplication'] },
 	{ page: 'faq', de: '/fragen/', en: '/en/faq/', seoTitle: { de: 'Häufige Fragen und Hilfe – Paperless anywhere', en: 'Questions and help – Paperless anywhere' }, seoDescription: { de: /^Antworten zu Konto und Passkey/, en: /^Answers on account and passkey/ }, h1: { de: 'Häufige Fragen', en: 'Frequently asked questions' }, alt: { de: /Häufige Fragen und Hilfe\.$/, en: /Questions and help\.$/ }, types: ['Organization', 'WebSite', 'WebPage', 'BreadcrumbList', 'FAQPage'] }

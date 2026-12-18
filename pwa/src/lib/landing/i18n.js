@@ -33,14 +33,14 @@ export const ORGANIZATION = Object.freeze({ name: 'Le Space', legalName: 'Le Spa
 export const texts = {
 	de: {
 		title: 'Paperless anywhere – ausfallsicher, vertraulich, nach deinem Takt',
-		description: 'Paperless anywhere läuft ausfallsicher, vertraulich und nach deinem Takt: Paperless-ngx in einer vertraulichen VM, auf Knoten mehrerer Betreiber, im Monatspaket rund um die Uhr oder auf Abruf.',
+		description: 'Paperless anywhere läuft ausfallsicher, vertraulich und nach deinem Takt: Paperless-ngx in einer Confidential VM, auf Knoten mehrerer Betreiber, im Monatspaket rund um die Uhr oder auf Abruf.',
 		// For search engines: the words people search for, within about 60 and 155 characters.
 		seoTitle: 'Paperless-ngx vertraulich gehostet – Paperless anywhere',
-		seoDescription: 'Paperless-ngx in einer vertraulichen VM: dein papierloses Büro mit Dokumentenmanagement, ausfallsicher, verschlüsselt gesichert. Ohne Konto, mit Passkey.',
-		ogImageAlt: 'Paperless anywhere, Paperless-ngx in vertraulichen VMs, ein Angebot von Le Space: Ausfallsicher. Vertraulich. Nach deinem Takt.',
+		seoDescription: 'Paperless-ngx in einer Confidential VM: dein papierloses Büro mit Dokumentenmanagement, ausfallsicher, verschlüsselt gesichert. Ohne Konto, mit Passkey.',
+		ogImageAlt: 'Paperless anywhere, Paperless-ngx in Confidential VMs, ein Angebot von Le Space: Ausfallsicher. Vertraulich. Nach deinem Takt.',
 		nav: { how: 'So geht’s', tee: 'Vertraulich', nodes: 'Ausfallsicher', prices: 'Preise', faq: 'FAQ' },
 		// The line under the name in the app's header.
-		tagline: 'Paperless-ngx in vertraulichen VMs · ein Angebot von Le Space',
+		tagline: 'Paperless-ngx in Confidential VMs · ein Angebot von Le Space',
 		disclaimer: DISCLAIMER.de,
 		open: 'Paperless anywhere starten',
 		openHint: 'Mit Passkey, ohne Konto.',
@@ -114,7 +114,7 @@ export const texts = {
 			cta: { label: 'Paperless anywhere starten', hint: 'In der App unter Erweitert → Einrichtung: „Mein eigenes Image“. Mit Paket oder Gutschein baut es der erste Start von selbst.' },
 			howTitle: 'Wie funktioniert das?',
 			tech: [
-				'Ein geprüfter Build-Dienst: ein vermessenes V-PROGRAM in einer vertraulichen VM (AMD SEV-SNP). Die App startet ihn nur für deinen Bau und löscht ihn danach.',
+				'Ein geprüfter Build-Dienst: ein vermessenes V-PROGRAM in einer Confidential VM (AMD SEV-SNP). Die App startet ihn nur für deinen Bau und löscht ihn danach.',
 				'Die Prüfung läuft in deinem Browser (WebAssembly): Der Bericht des AMD-Prozessors wird gegen AMDs Zertifikate und den in der App festgelegten Messwert geprüft. Dazwischen leitet ein Relay nur Verschlüsseltes weiter; lesen kann er nichts.',
 				'Erst dann geht die Passphrase an den Dienst. Er versiegelt das Ausgangs-Image damit (LUKS2) und vergisst sie wieder.',
 				'Die App holt das versiegelte Image in Stücken zu 3 MiB zurück, jede Verbindung erneut von der Hardware bestätigt, und legt es selbst bei Aleph ab (STORE, signiert von deiner App).',
@@ -130,7 +130,7 @@ export const texts = {
 			docs: { text: 'Im Detail:', links: ['Eigenes Image', 'Ablauf'] },
 			steps: [
 				{ t: 'Ausgangs-Image', d: 'Das System, in dem Paperless-ngx läuft, ist für alle gleich und enthält kein Geheimnis. Es liegt unverschlüsselt bei Aleph, mit seinem Hash; jeder kann ihn nachrechnen.' },
-				{ t: 'Geprüfter Build-Dienst', d: 'Ein kleiner Dienst in einer vertraulichen VM, vollständig gemessen, samt dem Image, das er versiegelt. Die App startet ihn nur für deinen Bau, lässt sich von der Hardware bestätigen, dass dort genau der veröffentlichte Code mit genau diesem Image läuft, und löscht ihn danach wieder.' },
+				{ t: 'Geprüfter Build-Dienst', d: 'Ein kleiner Dienst in einer Confidential VM, vollständig gemessen, samt dem Image, das er versiegelt. Die App startet ihn nur für deinen Bau, lässt sich von der Hardware bestätigen, dass dort genau der veröffentlichte Code mit genau diesem Image läuft, und löscht ihn danach wieder.' },
 				{ t: 'Dein Image', d: 'Erst dann schickt die App die Passphrase aus deinem Tresor. Der Dienst versiegelt das Image damit und vergisst sie wieder. Die App holt das versiegelte Image über denselben geprüften Kanal und legt es selbst bei Aleph ab.' },
 				{ t: 'Deine VM', d: 'Beim Start öffnet die VM die Platte mit deiner Passphrase. Eine Platte, die nicht damit versiegelt wurde, geht nicht auf, und es startet nichts.' }
 			],
@@ -148,8 +148,8 @@ export const texts = {
 		},
 		nodes: {
 			title: 'Ausfallsicher: kein einzelnes Rechenzentrum',
-			lead: 'Dein Paperless anywhere hängt an keinem bestimmten Rechner: Es kann auf jedem dieser vertraulichen Knoten starten. Fällt einer aus, startest du auf einem anderen und spielst deine Sicherung ein. Die Liste ist live.',
-			resilience: (n, o, c) => `${n} ${n === 1 ? 'vertraulicher Knoten' : 'vertrauliche Knoten'} von ${o} ${o === 1 ? 'Betreiber' : 'Betreibern'}${c ? ` in ${c} ${c === 1 ? 'Land' : 'Ländern'}` : ''}`,
+			lead: 'Dein Paperless anywhere hängt an keinem bestimmten Rechner: Es kann auf jedem dieser Confidential-Knoten starten. Fällt einer aus, startest du auf einem anderen und spielst deine Sicherung ein. Die Liste ist live.',
+			resilience: (n, o, c) => `${n} Confidential-Knoten von ${o} ${o === 1 ? 'Betreiber' : 'Betreibern'}${c ? ` in ${c} ${c === 1 ? 'Land' : 'Ländern'}` : ''}`,
 			storageNote: 'Die Sicherungen liegen dazu bei mehreren unabhängigen Speicheranbietern, in den Ländern, die du wählst.',
 			dependsNote: 'Was noch an Le Space hängt: Guthaben und Abrechnung, der Relay, über den die App den Nachweis der VM prüft, der Build-Dienst für das eigene Image (derzeit auf einem Knoten) und die Auslieferung der App.',
 			loading: 'Knotenliste wird geladen …',
@@ -205,12 +205,12 @@ export const texts = {
 			title: 'Vertrauen ist gut. Nachprüfen ist besser.',
 			sub: 'Nachprüfbar: wer welchen Schlüssel hat',
 			lead: 'Wo das Image entsteht, wie seine Platte verschlüsselt ist, wer welches Geheimnis kennt und was die Hardware bestätigt. Dazu steht hier, was die Hardware nicht prüft und wie das anders abgesichert ist, und wo du jede Aussage selbst prüfen kannst.',
-			diagramLabel: 'Schaubild: Ein GitHub-Runner baut das unverschlüsselte Ausgangs-Image; sein SHA-256 ist öffentlich. Ein Build-Dienst in einer vertraulichen, gemessenen VM versiegelt es mit deiner Passphrase aus deinem Tresor (LUKS); dein Browser prüft vorher seinen AMD-Nachweis. Dein Browser lädt das versiegelte Image auf dein Aleph-Konto oder das deines Pakets. Es läuft in einer vertraulichen VM (AMD SEV-SNP): Gemessen werden Firmware, Kernel, Initrd und Besitzer, nicht das Image, das sich nur mit deiner Passphrase öffnet. Was die VM schreibt, liegt in einem Datenbereich mit einem Zufallsschlüssel, den nur sie hat; ohne ihn speichert sie nichts Geheimes. Sicherungen werden in der VM verschlüsselt, an deinen Tresor gebunden und bei mehreren Anbietern bei Filecoin abgelegt, die laufend beweisen, dass sie sie noch haben. Dein Browser prüft den Nachweis der VM und schickt erst dann Passphrase und Geheimnisse.',
+			diagramLabel: 'Schaubild: Ein GitHub-Runner baut das unverschlüsselte Ausgangs-Image; sein SHA-256 ist öffentlich. Ein Build-Dienst in einer vertraulichen, gemessenen VM versiegelt es mit deiner Passphrase aus deinem Tresor (LUKS); dein Browser prüft vorher seinen AMD-Nachweis. Dein Browser lädt das versiegelte Image auf dein Aleph-Konto oder das deines Pakets. Es läuft in einer Confidential VM (AMD SEV-SNP): Gemessen werden Firmware, Kernel, Initrd und Besitzer, nicht das Image, das sich nur mit deiner Passphrase öffnet. Was die VM schreibt, liegt in einem Datenbereich mit einem Zufallsschlüssel, den nur sie hat; ohne ihn speichert sie nichts Geheimes. Sicherungen werden in der VM verschlüsselt, an deinen Tresor gebunden und bei mehreren Anbietern bei Filecoin abgelegt, die laufend beweisen, dass sie sie noch haben. Dein Browser prüft den Nachweis der VM und schickt erst dann Passphrase und Geheimnisse.',
 			diagram: {
 				build: { kicker: '1 · Gebaut', title: 'GitHub-Runner', lines: ['baut das Ausgangs-Image,', 'unverschlüsselt; sein', 'SHA-256 ist öffentlich'] },
-				seal: { kicker: '2 · Versiegelt', title: 'Build-Dienst', lines: ['in vertraulicher VM,', 'gemessen (SEV-SNP);', 'versiegelt mit deiner', 'Passphrase (LUKS)'] },
+				seal: { kicker: '2 · Versiegelt', title: 'Build-Dienst', lines: ['in Confidential VM,', 'gemessen (SEV-SNP);', 'versiegelt mit deiner', 'Passphrase (LUKS)'] },
 				store: { kicker: '3 · Abgelegt', title: 'Aleph-Speicher', lines: ['dein versiegeltes Image,', 'von deinem Browser', 'hochgeladen, auf deinem', 'Konto oder dem des Pakets'] },
-				vm: { kicker: '4 · Läuft', title: 'Vertrauliche VM', sub: 'AMD SEV-SNP, auf einem Aleph-Knoten' },
+				vm: { kicker: '4 · Läuft', title: 'Confidential VM', sub: 'AMD SEV-SNP, auf einem Aleph-Knoten' },
 				measured: { title: 'Gemessen ✓', lines: ['Firmware · Kernel · Initrd · Besitzer'] },
 				image: { title: 'Image (LUKS): nicht gemessen', lines: ['öffnet sich nur mit deiner', 'Passphrase (aus deinem Tresor)'] },
 				data: { title: 'Datenbereich (dm-crypt)', lines: ['Zufallsschlüssel bei jedem Start;', 'ohne ihn speichert die VM nichts'] },
@@ -259,7 +259,7 @@ export const texts = {
 				backups: { t: 'Die Sicherungen', d: 'Datensätze und Stücke sind bei Filecoin öffentlich einsehbar, ihr Inhalt verschlüsselt. Beim Wiederherstellen prüft die VM jedes Stück gegen seine Inhaltsadresse (Piece-CID) und nimmt ohne Rückfrage nur Sicherungen mit dem Zeichen deines Tresors an.', links: ['Filfox'] },
 				relay: { t: 'Der Relay', d: 'Er leitet zwischen deinem Browser und der VM weiter, ohne etwas lesen zu können, und ist selbst nicht attestiert. Sein Quelltext ist offen: der Relay selbst und die Brücke, über die er per libp2p erreichbar ist. Die App nutzt nur Relays, die Aleph als laufende Instanz eines der beiden Relay-Konten von Le Space führt, oder einen, den du selbst einträgst.', links: ['attest-relay (relay-button)', 'Brücke (orbitdb-relay)', 'Im Sicherheitsmodell'] },
 				app: { t: 'Diese Web-App', d: 'Sie liegt auf IPFS. Welche Version die Domain ausliefert, zeigt ihr DNSLink-Eintrag (dig TXT _dnslink.paperless.le-space.de); jedes Release nennt seine CID.', links: ['Releases'] },
-				docs: { t: 'Im Detail', d: 'Die Beschreibung, nach der diese Seite geschrieben ist.', links: ['Sicherheitsmodell', 'Schlüssel und Wiederherstellung', 'Eigenes Image', 'Ablauf', 'Varianten vertraulicher VMs im Vergleich'] }
+				docs: { t: 'Im Detail', d: 'Die Beschreibung, nach der diese Seite geschrieben ist.', links: ['Sicherheitsmodell', 'Schlüssel und Wiederherstellung', 'Eigenes Image', 'Ablauf', 'Varianten von Confidential VMs im Vergleich'] }
 			},
 			repoNote: 'Der Quelltext liegt offen bei GitHub: github.com/Le-Space/paperless-anywhere.'
 		},
@@ -283,7 +283,7 @@ export const texts = {
 			groups: { basics: 'Grundlagen', prices: 'Preise, Pakete, Gutscheine', backups: 'Sicherungen und Ausfälle', security: 'Sicherheit' },
 			items: [
 				{ id: 'ngx-project', group: 'basics', q: 'Gehört Paperless anywhere zum Projekt Paperless-ngx?', a: DISCLAIMER.de },
-				{ id: 'what-is-ngx', group: 'basics', q: 'Was ist Paperless-ngx?', a: 'Paperless-ngx ist die Open-Source-Software, die in deiner VM läuft: Sie liest Dokumente ein, erkennt den Text und macht sie durchsuchbar. Mit Paperless anywhere läuft sie in deiner eigenen vertraulichen VM, rund um die Uhr oder auf Abruf, und wird gesichert.' },
+				{ id: 'what-is-ngx', group: 'basics', q: 'Was ist Paperless-ngx?', a: 'Paperless-ngx ist die Open-Source-Software, die in deiner VM läuft: Sie liest Dokumente ein, erkennt den Text und macht sie durchsuchbar. Mit Paperless anywhere läuft sie in deiner eigenen Confidential VM, rund um die Uhr oder auf Abruf, und wird gesichert.' },
 				{ id: 'same-software', group: 'basics', q: 'Bekommen alle dieselbe Software?', a: 'Ja, das System ist für alle gleich – verschlüsselt aber für jede Instanz eigens. Deine Paperless läuft immer mit deinem eigenen Image: Ein geprüfter Build-Dienst versiegelt das System mit einer Passphrase aus deinem Tresor, die Le Space nicht kennt. Mit Paket oder Gutschein ist der Bau enthalten; läuft eine Paperless noch auf dem öffentlichen Image, bekommt sie ihr eigenes beim nächsten Start. Zum reinen Ausprobieren gibt es das öffentliche Image: Es startet leer, ohne Sicherungen und ohne feste Adresse. Wie man Image und Dienst nachprüft, beschreibt die Dokumentation.' },
 				{ id: 'account', group: 'basics', q: 'Brauche ich ein Konto?', a: 'Für den Tresor nicht. Ein Passkey auf deinem Gerät öffnet ihn; die 24 Wörter sind der Weg zurück, falls das Gerät fehlt. Le Space kann den Tresor weder öffnen noch wiederherstellen. Beim Kauf eines Pakets fragt der Zahlungsdienst Stripe nach einer E-Mail-Adresse, für Beleg und Abo.' },
 				{
@@ -402,7 +402,7 @@ export const texts = {
 				source: 'Quellcode dieser Version',
 				licence: 'Lizenz',
 				changes: 'Eigene Änderungen',
-				changesText: 'Keine am Inhalt. Le Space kopiert das offizielle Image unverändert in eine einzige Schicht, weil Docker in der vertraulichen VM jede Schicht als volle Kopie ablegt. Dabei gehen nur die Gesundheitsprüfung und das Stoppsignal des Images verloren. Eingestellt wird Paperless-ngx über Umgebungsvariablen beim Start.',
+				changesText: 'Keine am Inhalt. Le Space kopiert das offizielle Image unverändert in eine einzige Schicht, weil Docker in der Confidential VM jede Schicht als volle Kopie ablegt. Dabei gehen nur die Gesundheitsprüfung und das Stoppsignal des Images verloren. Eingestellt wird Paperless-ngx über Umgebungsvariablen beim Start.',
 				changesHow: 'So wird kopiert',
 				changesConfig: 'So wird es gestartet'
 			},
@@ -427,13 +427,13 @@ export const texts = {
 		},
 		pages: {
 			how: { seoTitle: 'So funktioniert Paperless anywhere – Paperless-ngx starten', seoDescription: 'In vier Schritten zum papierlosen Büro: Tresor mit Passkey anlegen, starten, mit Paperless-ngx arbeiten, sichern und beenden. Ohne Konto, ohne eigenen Server.', card: 'In vier Schritten zum papierlosen Büro.' },
-			confidential: { h1: 'Vertraulich und nachprüfbar', seoTitle: 'Vertrauliches Paperless-ngx-Hosting, das du nachprüfen kannst', seoDescription: 'Paperless-ngx in einer vertraulichen VM (AMD SEV-SNP): wer welchen Schlüssel hat, was die Hardware bestätigt, was sie nicht prüft und wo du es selbst prüfst.', card: 'Vertrauen ist gut. Nachprüfen ist besser.' },
+			confidential: { h1: 'Vertraulich und nachprüfbar', seoTitle: 'Vertrauliches Paperless-ngx-Hosting, das du nachprüfen kannst', seoDescription: 'Paperless-ngx in einer Confidential VM (AMD SEV-SNP): wer welchen Schlüssel hat, was die Hardware bestätigt, was sie nicht prüft und wo du es selbst prüfst.', card: 'Vertrauen ist gut. Nachprüfen ist besser.' },
 			resilient: { seoTitle: 'Ausfallsicheres Paperless-ngx: Knoten mehrerer Betreiber', seoDescription: 'Kein einzelnes Rechenzentrum: Paperless anywhere startet auf Knoten mehrerer Betreiber und sichert verschlüsselt bei unabhängigen Speicheranbietern.', card: 'Kein einzelnes Rechenzentrum.' },
 			prices: { seoTitle: (price) => `Preise: Paperless-ngx gehostet ab ${price} im Monat`, seoDescription: (price) => `Monatspakete ab ${price}: Stundenpaket oder Dauerbetrieb rund um die Uhr. Verschlüsselte Sicherung in drei Kopien inklusive, alle Preise inkl. USt.`, card: 'Monatspakete, Sicherung inklusive.' },
 			faq: { seoTitle: 'Häufige Fragen und Hilfe – Paperless anywhere', seoDescription: 'Antworten zu Konto und Passkey, Preisen und Gutscheinen, Sicherungen, Ausfällen und zur Sicherheit von Paperless anywhere. Dazu Hilfe und Kontakt.', card: 'Häufige Fragen und Hilfe.' }
 		},
 		cta: { title: 'Bereit?', lead: 'Den Tresor anzulegen dauert eine Minute. Kein Konto, kein Passwort.' },
-		footer: { source: 'Quelltext von Paperless anywhere auf GitHub', sourceShort: 'Quelltext auf GitHub', build: { label: 'Stand dieser Seite:', release: 'Dieses Release bei GitHub, mit seiner IPFS-CID', commit: 'Der Quelltext-Stand dieses Builds bei GitHub', built: 'Wann diese Seite gebaut wurde (UTC)' }, madeWith: 'Gebaut mit', company: 'Le Space UG (haftungsbeschränkt)', pgp: 'OpenPGP-Schlüssel', fingerprint: 'Fingerabdruck', follow: 'Le Space folgen', belege: 'Le Space Belege', imprint: 'Impressum', imprintUrl: 'https://le-space.de/#impressum', privacy: 'Datenschutz', privacyUrl: 'https://credits.le-space.de/datenschutz', built: 'Paperless anywhere rechnet auf vertraulichen Knoten von Aleph Cloud und sichert auf Filecoin.', ngxLink: 'Paperless-ngx auf GitHub', terms: 'AGB', withdrawal: 'Widerrufsbelehrung' }
+		footer: { source: 'Quelltext von Paperless anywhere auf GitHub', sourceShort: 'Quelltext auf GitHub', build: { label: 'Stand dieser Seite:', release: 'Dieses Release bei GitHub, mit seiner IPFS-CID', commit: 'Der Quelltext-Stand dieses Builds bei GitHub', built: 'Wann diese Seite gebaut wurde (UTC)' }, madeWith: 'Gebaut mit', company: 'Le Space UG (haftungsbeschränkt)', pgp: 'OpenPGP-Schlüssel', fingerprint: 'Fingerabdruck', follow: 'Le Space folgen', belege: 'Le Space Belege', imprint: 'Impressum', imprintUrl: 'https://le-space.de/#impressum', privacy: 'Datenschutz', privacyUrl: 'https://credits.le-space.de/datenschutz', built: 'Deine Dokumente bleiben verschlüsselt, auch während sie verarbeitet werden. Dafür rechnet Paperless anywhere auf Confidential-Knoten von Aleph Cloud und sichert auf Filecoin.', ngxLink: 'Paperless-ngx auf GitHub', terms: 'AGB', withdrawal: 'Widerrufsbelehrung' }
 	},
 	en: {
 		title: 'Paperless anywhere – resilient, confidential, on your schedule',
@@ -827,6 +827,6 @@ export const texts = {
 			faq: { seoTitle: 'Questions and help – Paperless anywhere', seoDescription: 'Answers on account and passkey, prices and vouchers, backups, outages and the security of Paperless anywhere. Plus help and how to reach us.', card: 'Questions and help.' }
 		},
 		cta: { title: 'Ready?', lead: 'Creating a vault takes a minute. No account, no password.' },
-		footer: { source: 'Paperless anywhere’s source code on GitHub', sourceShort: 'Source code on GitHub', build: { label: 'This page’s build:', release: 'This release on GitHub, with its IPFS CID', commit: 'The source commit of this build on GitHub', built: 'When this page was built (UTC)' }, madeWith: 'Made with', company: 'Le Space UG (haftungsbeschränkt)', pgp: 'OpenPGP key', fingerprint: 'Fingerprint', follow: 'Follow Le Space', belege: 'Le Space Belege', imprint: 'Imprint', imprintUrl: 'https://le-space.de/#imprint', privacy: 'Privacy', privacyUrl: 'https://credits.le-space.de/datenschutz', built: 'Paperless anywhere computes on confidential nodes of Aleph Cloud and backs up to Filecoin.', ngxLink: 'Paperless-ngx on GitHub', terms: 'Terms', withdrawal: 'Withdrawal' }
+		footer: { source: 'Paperless anywhere’s source code on GitHub', sourceShort: 'Source code on GitHub', build: { label: 'This page’s build:', release: 'This release on GitHub, with its IPFS CID', commit: 'The source commit of this build on GitHub', built: 'When this page was built (UTC)' }, madeWith: 'Made with', company: 'Le Space UG (haftungsbeschränkt)', pgp: 'OpenPGP key', fingerprint: 'Fingerprint', follow: 'Follow Le Space', belege: 'Le Space Belege', imprint: 'Imprint', imprintUrl: 'https://le-space.de/#imprint', privacy: 'Privacy', privacyUrl: 'https://credits.le-space.de/datenschutz', built: 'Your documents stay encrypted, even while they are processed. For that, Paperless anywhere computes on confidential nodes of Aleph Cloud and backs up to Filecoin.', ngxLink: 'Paperless-ngx on GitHub', terms: 'Terms', withdrawal: 'Withdrawal' }
 	}
 };

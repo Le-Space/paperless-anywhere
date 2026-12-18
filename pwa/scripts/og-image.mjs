@@ -10,7 +10,7 @@ import { texts } from '../src/lib/landing/i18n.js';
 const html = new URL('./og-image.html', import.meta.url);
 // The HTML holds the German text of the first page; everything else is put in.
 const FRAME = {
-	de: { tag: 'Paperless-ngx in vertraulichen VMs · ein Angebot von Le Space', cta: 'Paperless anywhere starten →', sub: 'ohne Konto · paperless.le-space.de' },
+	de: { tag: 'Paperless-ngx in Confidential VMs · ein Angebot von Le Space', cta: 'Paperless anywhere starten →', sub: 'ohne Konto · paperless.le-space.de' },
 	en: { tag: 'Paperless-ngx in confidential VMs · offered by Le Space', cta: 'Open the app →', sub: 'no account · paperless.le-space.de' }
 };
 const IMAGES = [

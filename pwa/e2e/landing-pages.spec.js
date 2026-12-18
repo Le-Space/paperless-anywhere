@@ -53,7 +53,7 @@ test('"Ausfallsicher" shows the nodes with live numbers, without claiming more t
 	await page.goto('/ausfallsicher/');
 	await expect(page.locator('#nodes')).toContainText('2 TEE-Knoten, 1 davon mit Platz');
 	await expect(page.locator('#nodes h1')).toHaveText('Ausfallsicher: kein einzelnes Rechenzentrum');
-	await expect(page.getByTestId('nodes-resilience')).toHaveText(/^2 vertrauliche Knoten von 1 Betreiber/);
+	await expect(page.getByTestId('nodes-resilience')).toHaveText(/^2 Confidential-Knoten von 1 Betreiber/);
 	await expect(page.getByTestId('nodes-depends')).toContainText('Was noch an Le Space hängt');
 	await expect(page.locator('#storage h2')).toHaveText('Sicherungen, wo du willst');
 	await expect(page.getByTestId('related-questions').getByRole('link')).toHaveCount(4);
@@ -193,7 +193,7 @@ test('"Vertraulich" shows who holds which key, what is attested and where to che
 	await expect(page.getByTestId('trust-verify').getByRole('link', { name: 'attest-relay (relay-button)' })).toHaveAttribute('href', 'https://github.com/NiKrause/relay-button/tree/main/packages/attest-relay');
 	await expect(page.getByTestId('trust-verify').getByRole('link', { name: 'Brücke (orbitdb-relay)' })).toHaveAttribute('href', /NiKrause\/orbitdb-relay\/blob\/main\/src\/services\/attest-bridge-service\.ts$/);
 	await expect(page.getByTestId('trust-verify').getByRole('link', { name: 'Im Sicherheitsmodell' })).toHaveAttribute('href', /docs\/security-model\.md#the-relay$/);
-	await expect(page.getByTestId('trust-verify').getByRole('link', { name: 'Varianten vertraulicher VMs im Vergleich' })).toHaveAttribute('href', /docs\/confidential-vm-variants\.md$/);
+	await expect(page.getByTestId('trust-verify').getByRole('link', { name: 'Varianten von Confidential VMs im Vergleich' })).toHaveAttribute('href', /docs\/confidential-vm-variants\.md$/);
 
 	await page.goto('/en/confidential/');
 	await expect(trust.getByRole('heading', { level: 2 })).toHaveText('Don’t trust. Verify.');
