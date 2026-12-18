@@ -57,9 +57,9 @@ test('a start on the blocked node is forgotten, and the blocked node is not pick
 	await page.getByTestId('open-phrase').click();
 	await page.getByTestId('simple-resume').click();
 
-	await expect(page.getByTestId('node-refused')).toHaveText('Dieser Knoten kann trotz Angabe keine vertraulichen VMs. Die App versucht einen anderen.');
+	await expect(page.getByTestId('node-refused')).toHaveText('Dieser Knoten kann trotz Angabe keine Confidential VMs. Die App versucht einen anderen.');
 	// No other node has room: said, and the blocked one was not asked again.
-	await expect(page.locator('[role="alert"]')).toContainText('kein vertraulicher Knoten Platz');
+	await expect(page.locator('[role="alert"]')).toContainText('kein Confidential-Knoten Platz');
 	expect(forgotten).toEqual([[INSTANCE]]);
 	await expect(page.getByTestId('simple-resume')).toHaveCount(0);
 

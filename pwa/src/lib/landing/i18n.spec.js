@@ -9,9 +9,9 @@ describe('the landing page\'s counted sentences', () => {
 		expect(texts.en.storage.count(6, 4)).toBe('6 approved providers in 4 countries');
 	});
 	it('say one node of one operator as such', () => {
-		expect(texts.de.nodes.resilience(1, 1, 1)).toBe('1 vertraulicher Knoten von 1 Betreiber in 1 Land');
+		expect(texts.de.nodes.resilience(1, 1, 1)).toBe('1 Confidential-Knoten von 1 Betreiber in 1 Land');
 		expect(texts.en.nodes.resilience(1, 1, 1)).toBe('1 confidential node of 1 operator in 1 country');
-		expect(texts.de.nodes.resilience(13, 5, 4)).toBe('13 vertrauliche Knoten von 5 Betreibern in 4 Ländern');
+		expect(texts.de.nodes.resilience(13, 5, 4)).toBe('13 Confidential-Knoten von 5 Betreibern in 4 Ländern');
 	});
 });
 

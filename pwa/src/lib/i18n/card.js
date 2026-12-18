@@ -18,17 +18,17 @@ export const card = {
 			waitCredit: 'Warte, bis Aleph die Gutschrift zeigt',
 			lookBackups: 'Sicherungen nachsehen',
 			restart: 'Paperless-ngx wieder starten',
-			pickNode: 'Freien vertraulichen Knoten suchen',
-			otherNode: 'Anderen vertraulichen Knoten suchen',
+			pickNode: 'Freien Confidential-Knoten suchen',
+			otherNode: 'Anderen Confidential-Knoten suchen',
 			buildImage: 'Eigenes Image bauen (etwa 15 Minuten, Fenster offen lassen)'
 		},
 		nodeRefused: {
-			noSevSnp: 'Dieser Knoten kann trotz Angabe keine vertraulichen VMs. Die App versucht einen anderen.',
+			noSevSnp: 'Dieser Knoten kann trotz Angabe keine Confidential VMs. Die App versucht einen anderen.',
 			refused: 'Dieser Knoten hat die VM abgelehnt. Die App versucht einen anderen.',
 			dataArea: 'Auf diesem Knoten ist der versiegelte Datenbereich gescheitert. Die App hat die VM entfernt und meidet den Knoten einen Tag lang.'
 		},
 		errors: {
-			noNode: 'Gerade hat kein vertraulicher Knoten Platz für deine VM. In ein paar Minuten noch einmal starten.',
+			noNode: 'Gerade hat kein Confidential-Knoten Platz für deine VM. In ein paar Minuten noch einmal starten.',
 			fixedNodeRefused: 'Der im Setup festgelegte Knoten hat die VM abgelehnt. Leere im Setup das Feld „SEV-SNP-Knoten“, dann wählt die App einen anderen.',
 			dataAreaElsewhere: '„Noch einmal“ startet auf einem anderen Knoten.',
 			fixedNodeDataArea: 'Der Knoten ist im Setup festgelegt: Leere dort das Feld „SEV-SNP-Knoten“, dann wählt die App einen anderen.',

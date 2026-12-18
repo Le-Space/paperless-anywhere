@@ -82,7 +82,7 @@ describe('the node for a start without one fixed', () => {
 		expect(await pickNode({ load: async () => [node('a'.repeat(64), false), node('b'.repeat(64), true), node('c'.repeat(64), true)] })).toBe('b'.repeat(64));
 	});
 	it('is refused in words when none has room or the list cannot be read', async () => {
-		await expect(pickNode({ load: async () => [node('a'.repeat(64), false)] })).rejects.toThrow('Gerade hat kein vertraulicher Knoten Platz');
-		await expect(pickNode({ load: async () => { throw new Error('offline'); } })).rejects.toThrow('kein vertraulicher Knoten');
+		await expect(pickNode({ load: async () => [node('a'.repeat(64), false)] })).rejects.toThrow('Gerade hat kein Confidential-Knoten Platz');
+		await expect(pickNode({ load: async () => { throw new Error('offline'); } })).rejects.toThrow('kein Confidential-Knoten');
 	});
 });

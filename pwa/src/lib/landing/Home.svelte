@@ -65,6 +65,7 @@
 	<!-- The ids are what links to the former sections land on. -->
 	<p class="strip" data-testid="home-strip">
 		<strong id="prices" data-testid="price-from">{t.site.priceFrom(from)}</strong>
+		<a class="cta" href="/app/" data-testid="home-closing-start">{t.open} →</a>
 		<a href={pagePath('prices', lang)}>{t.site.allPrices} →</a>
 		<a id="faq" href={pagePath('faq', lang)}>{t.faq.title} →</a>
 	</p>
@@ -99,6 +100,8 @@
 	.points { margin-top: 2.5rem; }
 	.points li { border-top: 4px solid var(--accent); display: flex; flex-direction: column; scroll-margin-top: 1rem; }
 	.points .more { margin-top: auto; padding-top: 0.8rem; }
-	.strip { margin: 2rem 0 1rem; padding: 1rem 1.25rem; background: var(--surface-2); border-radius: var(--radius); display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: baseline; }
+	.strip { margin: 2rem 0 1rem; padding: 1rem 1.25rem; background: var(--surface-2); border-radius: var(--radius); display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: center; }
 	.strip strong { margin-right: auto; }
+	/* The button first on a phone, where each part takes a line. */
+	.strip .cta { padding: 0.6rem 1.2rem; }
 </style>

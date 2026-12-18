@@ -6,12 +6,12 @@
 export const install = {
 	de: {
 		manifest: {
-			description: 'Paperless-ngx in einer vertraulichen VM, ausfallsicher und nach deinem Takt. Deine Dokumente verschlüsselt, die Schlüssel nur bei dir. Ein Angebot von Le Space.',
+			description: 'Paperless-ngx in einer Confidential VM, ausfallsicher und nach deinem Takt. Deine Dokumente verschlüsselt, die Schlüssel nur bei dir. Ein Angebot von Le Space.',
 			shortcuts: { prices: 'Preise', faq: 'Fragen und Antworten' }
 		},
 		screens: {
 			landing: 'Paperless-ngx vertraulich gehostet: ausfallsicher, vertraulich und nach deinem Takt',
-			running: 'Paperless-ngx läuft in deiner vertraulichen VM; oben die Lichter deiner Sicherungen',
+			running: 'Paperless-ngx läuft in deiner Confidential VM; oben die Lichter deiner Sicherungen',
 			evidence: 'Der Nachweis der VM: was die App selbst geprüft hat und was nur gemeldet ist',
 			backups: 'Jede Kopie deiner Sicherung, von der App selbst auf der Filecoin-Chain geprüft'
 		},
