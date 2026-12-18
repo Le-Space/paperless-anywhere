@@ -32,6 +32,9 @@ importers:
       '@le-space/core':
         specifier: 0.10.0
         version: 0.10.0(typescript@5.9.3)(zod@4.4.3)
+      '@le-space/sealed-image':
+        specifier: 0.13.1
+        version: 0.13.1(typescript@5.9.3)(zod@4.4.3)
       '@libp2p/identify':
         specifier: 4.1.10
         version: 4.1.10
@@ -421,6 +424,12 @@ packages:
   '@le-space/aleph-bootstrap@0.10.0':
     resolution: {integrity: sha512-tWRoXxDY4fJ7Pas4rETLuAznGUMlXJ9ZOeW2raWhJIel8Psw+uZUzwi+A5EovKc7frJrQq2aDPS0AaotHGX6Kw==}
 
+  '@le-space/aleph-bootstrap@0.13.1':
+    resolution: {integrity: sha512-xl1bdrHsz5dH7qCAORYDLSmLWzITIceBbsc1W3fozPbV43mVaDrvzqR966DpTfN4SYXvaW9wgzoLsEIEtBjq7A==}
+
+  '@le-space/aleph-vm@0.13.1':
+    resolution: {integrity: sha512-cK0XZMraLcApaowOBr1bLGGEHHJbh2/tMDFKH5CSR4y1ZfToQkROToWRdu6jLIe/N7nIFHxp+WUip9u7XuWtFA==}
+
   '@le-space/attest-wasm@0.12.5':
     resolution: {integrity: sha512-DfKnzLoPGr+kYJTGZCBIvQb8YQuPz1Fd3NScfylO6vR2QPuMKP1pQRzD/BEyv6nH94qJ2EWSwhfifkX3E137gQ==}
 
@@ -432,8 +441,17 @@ packages:
   '@le-space/core@0.10.0':
     resolution: {integrity: sha512-Lyx5xKs3ZpKXFbrz5TC3COp0Zqay1r3RN7cMbNplM4qirX4W5XNkwrbjQ7c2PAqVIfD4WJLWapSBL1mjiCvhgA==}
 
+  '@le-space/core@0.13.1':
+    resolution: {integrity: sha512-nKzI7HBLcFpBMtmYNSDEwY7zlUUNE0+p4iseQonFgbzvArpfRyBcDd9y+wZR2Nh7T8Et7A8DBSTnMu60V4YY4A==}
+
+  '@le-space/sealed-image@0.13.1':
+    resolution: {integrity: sha512-22b86o43wse4eVloZeFRlGDYQhyv6kZjs76uBj+QJygLuci3JM+nsci/xFmhMyyNj/Ppjt8uwwSLnjWtkbrR8Q==}
+
   '@le-space/shared-types@0.10.0':
     resolution: {integrity: sha512-+AYvxeKC1oicpk53jZoFEZ6rHfqL/+fbOY5Sa6cvIiyOrFVLtmnTo3yr9xBTD/rdUcUbfmIITezx3pCo9K9GKg==}
+
+  '@le-space/shared-types@0.13.1':
+    resolution: {integrity: sha512-vHLhCgttcXISsGKYm6VtMWdmmYnmCXH8D4H1nP+CT5nQyupKlhqMTub2e5jJYciwqb1GcvBLQuHIskxPXJMOLw==}
 
   '@leichtgewicht/ip-codec@2.0.5':
     resolution: {integrity: sha512-Vo+PSpZG2/fmgmiNzYK9qWRh8h/CHrwD0mo1h1DzL4yzHNSfWYujGTYsWGreD000gcgmZ7K4Ys6Tx9TxtsKdDw==}
@@ -2853,6 +2871,28 @@ snapshots:
       - utf-8-validate
       - zod
 
+  '@le-space/aleph-bootstrap@0.13.1(typescript@5.9.3)(zod@4.4.3)':
+    dependencies:
+      '@libp2p/bootstrap': 11.0.47
+      '@libp2p/peer-id': 6.0.18
+      '@multiformats/multiaddr': 13.0.3
+      viem: 2.57.2(typescript@5.9.3)(zod@4.4.3)
+    transitivePeerDependencies:
+      - bufferutil
+      - typescript
+      - utf-8-validate
+      - zod
+
+  '@le-space/aleph-vm@0.13.1(typescript@5.9.3)(zod@4.4.3)':
+    dependencies:
+      '@le-space/core': 0.13.1(typescript@5.9.3)(zod@4.4.3)
+      viem: 2.57.2(typescript@5.9.3)(zod@4.4.3)
+    transitivePeerDependencies:
+      - bufferutil
+      - typescript
+      - utf-8-validate
+      - zod
+
   '@le-space/attest-wasm@0.12.5': {}
 
   '@le-space/build-journey@0.12.12(svelte@5.37.2)':
@@ -2869,7 +2909,29 @@ snapshots:
       - utf-8-validate
       - zod
 
+  '@le-space/core@0.13.1(typescript@5.9.3)(zod@4.4.3)':
+    dependencies:
+      '@le-space/aleph-bootstrap': 0.13.1(typescript@5.9.3)(zod@4.4.3)
+      '@le-space/shared-types': 0.13.1
+    transitivePeerDependencies:
+      - bufferutil
+      - typescript
+      - utf-8-validate
+      - zod
+
+  '@le-space/sealed-image@0.13.1(typescript@5.9.3)(zod@4.4.3)':
+    dependencies:
+      '@le-space/aleph-vm': 0.13.1(typescript@5.9.3)(zod@4.4.3)
+      '@le-space/core': 0.13.1(typescript@5.9.3)(zod@4.4.3)
+    transitivePeerDependencies:
+      - bufferutil
+      - typescript
+      - utf-8-validate
+      - zod
+
   '@le-space/shared-types@0.10.0': {}
+
+  '@le-space/shared-types@0.13.1': {}
 
   '@leichtgewicht/ip-codec@2.0.5': {}
 

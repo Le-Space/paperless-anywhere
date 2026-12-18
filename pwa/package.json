@@ -24,6 +24,7 @@
 		"@le-space/attest-wasm": "0.12.5",
 		"@le-space/build-journey": "0.12.12",
 		"@le-space/core": "0.10.0",
+		"@le-space/sealed-image": "0.13.1",
 		"@libp2p/identify": "4.1.10",
 		"@libp2p/webrtc": "6.0.27",
 		"@libp2p/websockets": "10.1.17",

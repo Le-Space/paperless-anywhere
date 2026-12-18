@@ -77,6 +77,8 @@ export const ownImage = {
 		},
 		error: {
 			noBuilder: 'Der Build-Dienst ist in dieser App nicht festgelegt.',
+			buildingHere: 'Dein Image entsteht schon in einem anderen Tab oder Fenster. Lass es dort offen, bis es fertig ist.',
+			buildingElsewhere: 'Dein Image entsteht schon in einem anderen Browser oder auf einem anderen Gerät. Lass es dort fertig bauen. Läuft dort nichts mehr, kannst du spätestens 90 Minuten nach dem Beginn hier neu bauen.',
 			builderRefused: (/** @type {number} */ status) => `Aleph hat den Build-Dienst nicht angenommen (${status}). Reicht das Guthaben der App-Adresse?`,
 			noPlain: 'Das Ausgangs-Image ist in dieser App nicht festgelegt.',
 			badCid: 'Der Build-Dienst hat keine gültige Adresse für das Image genannt.',
@@ -171,6 +173,8 @@ export const ownImage = {
 		},
 		error: {
 			noBuilder: 'No build service is fixed in this app.',
+			buildingHere: 'Your image is already being built in another tab or window. Keep that one open until it is done.',
+			buildingElsewhere: 'Your image is already being built in another browser or on another device. Let it finish there. If nothing runs there any more, you can build here at the latest 90 minutes after it began.',
 			builderRefused: (/** @type {number} */ status) => `Aleph did not accept the build service (${status}). Does the app address have enough credits?`,
 			noPlain: 'No base image is fixed in this app.',
 			badCid: 'The build service named no valid address for the image.',

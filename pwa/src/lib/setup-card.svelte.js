@@ -10,11 +10,11 @@ import { ageIdentityFromMaster, ageRecipient } from '$lib/keys/age.js';
 import { backupConfigFor } from '$lib/backups.js';
 import { relayList } from '$lib/attest-p2p.js';
 import { findAttestRelays } from '$lib/relays.js';
-import { backupAuthorize, backupKeyAddress, CREDITS_URL, creditsBalance, creditsCatalog, fundBackups, imageBuild, imageBuildDone, CreditsShortError } from '$lib/credits.js';
-import { buildImageForVault, forgetOldImage } from '$lib/own-image-build.js';
+import { backupAuthorize, backupKeyAddress, CREDITS_URL, creditsBalance, creditsCatalog, fundBackups, imageBuild, CreditsShortError } from '$lib/credits.js';
+import { buildImageForVault, forgetOldImage, settleClosedBuild } from '$lib/own-image-build.js';
 import { forgetQueued } from '$lib/old-image.js';
 import { buildsImageFirst, pushBackupPlaces } from '$lib/lifecycle.js';
-import { BUILDER, buildAffordable, settleLeftBuild, hasOwnImage, imageFields, imageKindOf } from '$lib/own-image.js';
+import { BUILDER, buildAffordable, hasOwnImage, imageFields, imageKindOf } from '$lib/own-image.js';
 import { format, lang, t, tr } from '$lib/i18n/index.js';
 import { connectPayer, isAuthorized, readAuthorizations, sessionKeyAddress, sessionKeyExpiry, setAlephAuthorization, setFilecoinSessionKey } from '$lib/permissions.js';
 import { fromStore } from 'svelte/store';
@@ -115,11 +115,8 @@ export function createSetupCard(p) {
 				loaded = true;
 				// What a closed window or a lost report left: its builder forgotten,
 				// its end reported to Le Space Credits, then the note goes.
-				if (profile.ownBuilder) {
-					settleLeftBuild(privateKeyToAccount(alephPrivateKey(master)), profile, { done: (d) => imageBuildDone(master, d) })
-						.then((settled) => settled && save({ ownBuilder: null }))
-						.catch(() => {});
-				}
+				// A build that still runs in another window is left alone.
+				if (profile.ownBuilder) settleClosedBuild(master, save).catch(() => {});
 				await refresh();
 			})
 			.catch((e) => (error = e.message));
