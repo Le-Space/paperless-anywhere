@@ -25,6 +25,7 @@
 	import { CREDITS_URL } from '$lib/credits.js';
 	import BuildInfo from '$lib/BuildInfo.svelte';
 	import Help from '$lib/Help.svelte';
+	import { pagePath } from '$lib/landing/pages.js';
 	import { diagnosisText, noteError } from '$lib/diagnosis.js';
 	import Logo from '$lib/Logo.svelte';
 	import GitHubMark from '$lib/GitHubMark.svelte';
@@ -444,7 +445,7 @@
 	<!-- How to install where the browser has no prompt; the button is in the header. -->
 	{#if !inFrame}<Install t={$t.install} place="app" button={false} />{/if}
 	<!-- Reachable in both views and with the vault locked; the footer links here. -->
-	<Help t={$t.help} lang={$lang} faq={$lang === 'en' ? '/en/#faq' : '/#faq'} diagnosis={diagnose} />
+	<Help t={$t.help} lang={$lang} faq={pagePath('faq', $lang)} diagnosis={diagnose} />
 	<BuildInfo />
 </main>
 {#if paying}<Confirm open title={$t.v2.confirmTitle} text={paying.text} yes={paying.yes} no={$t.v2.confirmNo} onanswer={answerPaid} />{/if}

@@ -21,6 +21,7 @@
 	import BackupLeds from '$lib/BackupLeds.svelte';
 	import BuildInfo from '$lib/BuildInfo.svelte';
 	import Help from '$lib/Help.svelte';
+	import { pagePath } from '$lib/landing/pages.js';
 	import Logo from '$lib/Logo.svelte';
 	import Confirm from '$lib/v2/Confirm.svelte';
 	import { CREDITS_URL } from '$lib/credits.js';
@@ -408,7 +409,7 @@
 
 		<!-- Help and the legal links: with the vault open under "Mehr", before that always. -->
 		<div hidden={unlocked && area !== 'more'}>
-			<Help t={$t.help} lang={$lang} faq={$lang === 'en' ? '/en/#faq' : '/#faq'} diagnosis={diagnose} bind:open={helpOpen} />
+			<Help t={$t.help} lang={$lang} faq={pagePath('faq', $lang)} diagnosis={diagnose} bind:open={helpOpen} />
 			<BuildInfo simple={!$technical} />
 		</div>
 	</main>

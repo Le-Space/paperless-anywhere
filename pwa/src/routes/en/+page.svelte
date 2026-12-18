@@ -1,6 +1,6 @@
 <script>
-	// The landing page in English, at /en/.
-	import Landing from '$lib/landing/Landing.svelte';
+	// The first page in English, at /en/ (lib/landing/pages.js).
+	import LandingPage from '$lib/landing/LandingPage.svelte';
 </script>
 
-<Landing lang="en" />
+<LandingPage lang="en" page="home" />
