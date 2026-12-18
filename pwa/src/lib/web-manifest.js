@@ -15,6 +15,7 @@
 // precached: the site has no service worker.
 
 import { install } from './i18n/install.js';
+import { pagePath } from './landing/pages.js';
 
 /** @typedef {'de' | 'en'} Lang */
 
@@ -43,8 +44,6 @@ export const SCREENSHOTS = [
 /** The file of a screenshot, below static/ and the site's root. @param {{ name: string, form: string }} shot @param {Lang} lang */
 export const screenshotFile = ({ name, form }, lang) => `screenshots/${name}-${form}-${lang}.png`;
 
-/** Where the landing page of a language lives. */
-const LANDING = { de: '/', en: '/en/' };
 
 /** @param {Lang} lang */
 export function webManifest(lang) {
@@ -70,8 +69,8 @@ export function webManifest(lang) {
 		],
 		// A long press on the installed app's icon: the landing page's prices and questions.
 		shortcuts: [
-			{ name: t.manifest.shortcuts.prices, url: `${LANDING[lang]}#prices`, icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
-			{ name: t.manifest.shortcuts.faq, url: `${LANDING[lang]}#faq`, icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] }
+			{ name: t.manifest.shortcuts.prices, url: pagePath('prices', lang), icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+			{ name: t.manifest.shortcuts.faq, url: pagePath('faq', lang), icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] }
 		],
 		screenshots: SCREENSHOTS.map((shot) => {
 			const { width, height } = SCREENSHOT_SIZES[shot.form];

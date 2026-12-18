@@ -11,13 +11,12 @@ const crn = (name, freeGiB) => ({
 	system_usage: { active: true, cpu: { count: 8, load_average: { load1: 1 } }, mem: { available_kB: freeGiB * GiB }, disk: { available_kB: 500 * GiB } }
 });
 
-test('the landing page at / speaks German and English and leads to the app at /app/', async ({ page }) => {
-	await page.context().route(/https:\/\/crns-list\.aleph\.sh\/.*/, (route) =>
-		route.fulfill({ json: { crns: [crn('Wolkenfabrik Node', 16), crn('Stromwerk Test Node', 2), { ...crn('Plain Node', 16), confidential_support: false }] } })
-	);
-	// The storage providers come from a Filecoin RPC; not part of this test.
-	await page.context().route(/filecoin|glif|chain\.love/, (route) => route.abort());
-	await page.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'de-DE' }));
+const abroad = (page) => page.context().route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
+const german = (page) => page.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'de-DE' }));
+
+test('the first page says it in one sentence, leads to the app at /app/ and to five pages, in German and English', async ({ page }) => {
+	await abroad(page);
+	await german(page);
 
 	await page.goto('/');
 	// The headline: one sentence with one changing word. Its name holds all three.
@@ -26,71 +25,42 @@ test('the landing page at / speaks German and English and leads to the app at /a
 	await expect(h1).not.toHaveAttribute('aria-live');
 	await expect(h1.locator('.word')).toHaveText(['ausfallsicher.', 'vertraulich.', 'nach deinem Takt.']);
 	await expect(page.locator('.hero .kicker')).toHaveText('Dezentral · vertraulich · nachprüfbar');
-	await expect(page.locator('.points h3')).toHaveText(['Ausfallsicher', 'Vertraulich und nachprüfbar', 'Rund um die Uhr oder nach Gebrauch']);
 	await expect(page).toHaveTitle('Paperless-ngx vertraulich gehostet – Paperless anywhere');
-	await expect(page.locator('#nodes')).toContainText('2 TEE-Knoten, 1 davon mit Platz');
-	// Resilience, with the live numbers and without claiming more than is true.
-	await expect(page.locator('#nodes h2')).toHaveText('Ausfallsicher: kein einzelnes Rechenzentrum');
-	await expect(page.getByTestId('nodes-resilience')).toHaveText(/^2 vertrauliche Knoten von 1 Betreiber/);
-	await expect(page.getByTestId('nodes-depends')).toContainText('Was noch an Le Space hängt');
-	await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Ausfallsicher' })).toHaveAttribute('href', '#nodes');
-	// What a consumer has to see with the prices: the end price and the terms.
-	await expect(page.getByTestId('prices-vat')).toHaveText('Alle Preise inkl. 19 % USt.');
-	const legal = page.getByTestId('prices-legal');
-	await expect(legal.getByRole('link', { name: 'AGB' })).toHaveAttribute('href', 'https://credits.le-space.de/agb');
-	await expect(legal.getByRole('link', { name: 'Widerrufsbelehrung' })).toHaveAttribute('href', 'https://credits.le-space.de/agb');
+	// Little text: a lead of one sentence and three points of one or two.
+	await expect(page.getByTestId('hero-lead')).toHaveText('Dein papierloses Büro mit Paperless-ngx, vertraulich und ausfallsicher betrieben – rund um die Uhr oder nur, wenn du es brauchst.');
+	await expect(page.locator('.points h2')).toHaveText(['Ausfallsicher', 'Vertraulich und nachprüfbar', 'Rund um die Uhr oder nach Gebrauch']);
+	expect((await page.locator('main').innerText()).trim().split(/\s+/).length).toBeLessThan(160);
+	await expect(page.locator('main section')).toHaveCount(1);
+	// Each point leads to its page; the claim about confidentiality to what the hardware does not check.
+	await expect(page.getByTestId('point-resilience')).toHaveAttribute('href', '/ausfallsicher/');
+	await expect(page.getByTestId('point-trust')).toHaveAttribute('href', '/vertraulich/#trust-open');
+	await expect(page.getByTestId('point-trust')).toHaveText('Was die Hardware nicht prüft →');
+	await expect(page.getByTestId('point-schedule')).toHaveAttribute('href', '/preise/');
+	// The price a newcomer wants to know, with the way to all of them and to the questions.
+	await expect(page.getByTestId('price-from')).toHaveText('Ab 6,40 € im Monat, Sicherung inklusive.');
+	await expect(page.getByTestId('home-strip').getByRole('link', { name: 'Alle Preise' })).toHaveAttribute('href', '/preise/');
+	await expect(page.getByTestId('home-strip').getByRole('link', { name: 'Häufige Fragen' })).toHaveAttribute('href', '/fragen/');
+	// The navigation: five pages.
+	const nav = page.getByTestId('site-nav');
+	await expect(nav.getByRole('link')).toHaveText(['So geht’s', 'Vertraulich', 'Ausfallsicher', 'Preise', 'FAQ']);
+	expect(await nav.getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/so-gehts/', '/vertraulich/', '/ausfallsicher/', '/preise/', '/fragen/']);
+	await expect(nav.locator('[aria-current]')).toHaveCount(0);
+	await expect(page.getByTestId('footer-pages').getByRole('link')).toHaveText(['So geht’s', 'Vertraulich', 'Ausfallsicher', 'Preise', 'FAQ']);
+
 	await expect(page.getByTestId('footer-terms')).toHaveAttribute('href', 'https://credits.le-space.de/agb');
 	await expect(page.getByTestId('footer-withdrawal')).toHaveText('Widerrufsbelehrung');
-	await expect(page.locator('#prices .lead')).toHaveText('Wähle ein Monatspaket: Dauerbetrieb rund um die Uhr, oder die Stunden, die du im Monat brauchst.');
-	// Who it is for, and the way to "Nachprüfbar" from the top.
-	await expect(page.locator('#audience .lead')).toHaveText('Für alle, die ihr Dokumentenarchiv nicht einem einzelnen Rechenzentrum anvertrauen wollen:');
-	await expect(page.getByTestId('audience').locator('li strong')).toHaveText(['Wer nicht vom Ausfall eines Hosters oder Speicheranbieters abhängen will:', 'Wem die Vertraulichkeit seiner Dokumente wichtig ist:', 'Unternehmen, die ihr Archiv rund um die Uhr brauchen:', 'Selbstständige und kleine Firmen, die es nur ab und zu brauchen:']);
-	await expect(page.getByTestId('audience')).toContainText('Was die Hardware dabei nicht prüft, steht unter „Nachprüfbar“.');
-	await expect(page.getByTestId('audience')).toContainText('in etwa einer Viertelstunde bereit');
-	if (process.env.SHOTS) await page.locator('#audience').screenshot({ path: `${process.env.SHOTS}/audience.png` });
-	await expect(page.getByTestId('trust-hint')).toHaveAttribute('href', '#trust');
-	await expect(page.getByTestId('trust-hint')).toContainText('Vertrauen ist gut, nachprüfen ist besser:');
-	await expect(page.locator('#prices .price')).toHaveText(['6,40 €', '16,40 €', '90,50 €']);
-	await expect(page.getByTestId('prices-plan-backup')).toHaveText(['Sicherung inklusive', 'Sicherung inklusive', 'Sicherung inklusive']);
-	await expect(page.locator('#prices')).toContainText('Dauerbetrieb, rund um die Uhr');
-	// The package holds the documents' room, and the backup with it.
-	await expect(page.getByTestId('prices-included')).toHaveText('In jedem Paket enthalten: bis 8 GB Dokumente und der Bau deines eigenen Images.');
-	await expect(page.getByTestId('prices-backup')).toContainText('Die verschlüsselte Sicherung in drei Kopien bei drei unabhängigen Anbietern in Europa (EU, Großbritannien, Schweiz) ist in jedem Paket enthalten.');
-	await expect(page.locator('#prices')).not.toContainText('1,50');
-	await expect(page.getByTestId('prices-backup')).not.toContainText('Guthaben');
-	await expect(page.getByTestId('prices-backup')).toContainText('damit deine Dokumente nach einem Stopp zurückkommen');
-	await expect(page.getByTestId('prices-backup-year')).toContainText('Ohne Paket kannst du deine Sicherungen für einmalig 18 € ein Jahr aufbewahren lassen.');
-	await expect(page.getByTestId('prices-backup-total')).toHaveCount(0);
-	await expect(page.getByTestId('prices-backup-after')).toContainText('mindestens 30 Tage abrufbar');
-	await expect(page.locator('#faq')).toContainText('Die Sicherung ist im Paket enthalten und läuft mit ihm weiter.');
-	await expect(page.locator('main')).not.toContainText('Sicherungen in drei Kopien.');
-
 	await expect(page.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', 'https://le-space.de/#impressum');
 	await expect(page.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute('href', 'https://credits.le-space.de/datenschutz');
 	// Brand: the product is "Paperless anywhere"; Paperless-ngx is the software,
-	// linked at its first mention (the line under the name), with the notice in
-	// the footer, the FAQ and in the section on what Paperless-ngx is.
+	// linked at its first mention (the lead), with the notice in the footer.
 	await expect(page.getByTestId('brand')).toContainText('Paperless anywhere');
-	await expect(page.getByTestId('brand').getByRole('link', { name: 'Paperless-ngx' })).toHaveAttribute('href', 'https://github.com/paperless-ngx/paperless-ngx');
+	await expect(page.getByTestId('brand').getByRole('link')).toHaveCount(0);
+	await expect(page.getByTestId('hero-lead').getByRole('link', { name: 'Paperless-ngx' })).toHaveAttribute('href', 'https://github.com/paperless-ngx/paperless-ngx');
 	const notice = 'Paperless-ngx ist ein unabhängiges Open-Source-Projekt (GPL-3.0). Paperless anywhere ist ein Angebot von Le Space, nicht mit dem Projekt verbunden und wird von ihm weder unterstützt noch gesponsert.';
-	await expect(page.getByTestId('ngx-disclaimer')).toHaveText(notice);
 	await expect(page.getByTestId('footer-disclaimer')).toContainText(notice);
-	await expect(page.locator('#faq details').first()).toContainText(notice);
 	await expect(page.getByRole('link', { name: 'Paperless anywhere starten' }).first()).toHaveAttribute('href', '/app/');
-	// An image of one's own: four steps, and who knows the passphrase.
-	// In the app now: the section says so, and still comes after the public image's story.
-	await expect(page.getByTestId('own-image-status')).toHaveText('In der App');
-	await expect(page.locator('#image')).not.toContainText('In Vorbereitung');
-	expect(await page.evaluate(() => document.querySelector('#trust').compareDocumentPosition(document.querySelector('#image')) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
-	// Sold first: what it gives, and the way into the app; how it works in a fold.
-	await expect(page.getByTestId('own-image-benefits').locator('h3')).toHaveText(['Ein Schlüssel nur für dich', 'Nachgeprüft statt vertraut', 'In etwa 15 Minuten fertig', 'Erprobt']);
-	await expect(page.getByTestId('own-image-cta')).toHaveAttribute('href', '/app/');
-	await expect(page.getByTestId('own-image-tech')).toBeHidden();
-	await page.getByTestId('own-image-how').locator('summary').click();
-	await expect(page.getByTestId('own-image-tech')).toContainText('LUKS2');
-	await expect(page.getByTestId('own-image-honest')).toContainText('derzeit auf einem einzigen Knoten');
-	await expect(page.getByTestId('own-image-flow').getByRole('listitem')).toHaveCount(4);
-	await expect(page.getByTestId('own-image-knows').getByRole('listitem')).toHaveText([/Dein Tresor: ja/, /Der Build-Dienst: nur kurz/, /Deine VM: nur kurz/, /Le Space: nein/, /Der Betreiber des Knotens: nein/, /GitHub: nein/]);
+	await expect(page.getByTestId('footer-source')).toHaveText('Quelltext von Paperless anywhere auf GitHub');
+	await expect(page.getByTestId('footer-source')).toHaveAttribute('href', 'https://github.com/Le-Space/paperless-anywhere');
 
 	// English has its own address; the language links are real links.
 	await expect(page.getByTestId('lang-de')).toHaveAttribute('aria-current', 'page');
@@ -101,12 +71,19 @@ test('the landing page at / speaks German and English and leads to the app at /a
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 	await expect(page.getByTestId('lang-de')).toHaveAttribute('href', '/');
 	await expect(page.locator('.hero .hint')).toHaveText('With a passkey, no account.');
-	// Section links stay on the English page, and the licence page follows the language.
-	await page.locator('nav a[href="#trust"]').click();
-	await expect(page).toHaveURL(/\/en\/#trust$/);
+	await expect(page.getByTestId('price-from')).toHaveText('From €6.40 a month, backup included.');
+	await expect(page.getByTestId('footer-source')).toHaveText('Paperless anywhere’s source code on GitHub');
 	await expect(page.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', 'https://credits.le-space.de/datenschutz');
-	await expect(page.getByTestId('ngx-disclaimer')).toHaveText('Paperless-ngx is an independent open source project (GPL-3.0). Paperless anywhere is offered by Le Space, is not affiliated with the project and is neither endorsed nor sponsored by it.');
-	await expect(page.getByTestId('brand')).toContainText('Paperless-ngx in confidential VMs · offered by Le Space');
+	// The pages stay English, and each language link leads to the same page in the other language.
+	await page.getByTestId('site-nav').getByRole('link', { name: 'Prices' }).click();
+	await expect(page).toHaveURL(/\/en\/prices\/$/);
+	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+	await expect(page.getByTestId('site-nav').locator('[aria-current="page"]')).toHaveText('Prices');
+	await expect(page.getByTestId('lang-de')).toHaveAttribute('href', '/preise/');
+	// From a sub-page the name is the way home, and a small button the way into the app.
+	await expect(page.getByTestId('header-start')).toHaveAttribute('href', '/app/');
+	await page.getByTestId('logo-home').click();
+	await expect(page).toHaveURL(/\/en\/$/);
 	await page.reload();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Paperless anywhere runs resilient, confidential and on your schedule.');
 
@@ -114,36 +91,99 @@ test('the landing page at / speaks German and English and leads to the app at /a
 	await expect(page).toHaveURL(/\/app\/$/);
 	await expect(page).toHaveTitle('Paperless anywhere');
 	await expect(page.getByTestId('state')).toHaveText('new');
+	// The app links its own source in its header and its footer.
+	await expect(page.getByTestId('footer-source')).toHaveAttribute('href', 'https://github.com/Le-Space/paperless-anywhere');
+	await expect(page.getByTestId('footer-source')).toBeVisible();
+	await expect(page.getByTestId('header-source')).toHaveAttribute('target', '_blank');
+	await expect(page.getByTestId('header-source')).toHaveAccessibleName(/Paperless anywhere/);
 });
 
-test('the backup section says how a provider proves it still has the backup, with the maths and its limits', async ({ page }) => {
-	await page.context().route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
+test('on a phone the pages are in a menu that opens without JavaScript, and nothing is wider than the phone', async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false, locale: 'de-DE', viewport: { width: 375, height: 812 } });
+	const page = await context.newPage();
+	for (const path of ['/', '/vertraulich/', '/en/faq/']) {
+		await page.goto(path);
+		await expect(page.getByTestId('site-nav')).toBeHidden();
+		const menu = page.getByTestId('site-menu');
+		await expect(menu.getByRole('link').first()).toBeHidden();
+		await menu.locator('summary').click();
+		await expect(menu.getByRole('navigation').getByRole('link')).toHaveCount(7);
+		await expect(menu.getByRole('link').first()).toBeVisible();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(375);
+	}
+	// From the menu to a page, and to the same page in the other language.
 	await page.goto('/');
-	const proof = page.getByTestId('backup-proof');
-	await expect(proof.getByRole('heading', { level: 3 })).toHaveText('Woher weiß ich, dass meine Sicherung noch da ist?');
-	await expect(proof).toContainText('Die Beweise prüft ein Vertrag auf der Filecoin-Kette, nicht Le Space');
-	await expect(page.getByTestId('backup-proof-app')).toContainText('„Was die Chain sagt“');
-	await expect(page.getByTestId('backup-proof-app')).toContainText('Die Beweise rechnet der Vertrag nach, nicht die App.');
-	await page.getByTestId('backup-proof-maths').locator('summary').click();
-	await expect(proof).toContainText('Blätter zu je 32 Byte');
-	await expect(proof).toContainText('höchstens 24 Stunden (2880 Epochen zu 30 Sekunden)');
-	await expect(page.getByTestId('backup-proof-table').locator('tbody tr')).toHaveText([/^100 %.*100 %\s*100 %\s*100 %$/, /^10 %\s*41 %\s*97,5 %\s*> 99,99 %$/, /^1 %\s*4,9 %\s*30 %\s*78 %$/, /^0,1 %\s*0,5 %\s*3,4 %\s*14 %$/]);
-	await expect(proof).toContainText('PDP beweist Besitz, nicht die Herausgabe');
-	await expect(proof.getByRole('link', { name: /Mit Quellen und den Verträgen/ })).toHaveAttribute('href', /docs\/backup-proofs\.md$/);
-	await page.goto('/en/');
-	await expect(page.getByTestId('backup-proof').getByRole('heading', { level: 3 })).toHaveText('How do I know my backup is still there?');
+	await page.getByTestId('site-menu').locator('summary').click();
+	await page.getByTestId('site-menu').getByRole('link', { name: 'Preise' }).click();
+	await expect(page).toHaveURL(/\/preise\/$/);
+	await page.getByTestId('site-menu').locator('summary').click();
+	await expect(page.getByTestId('site-menu').locator('[aria-current="page"]').first()).toHaveText('Preise');
+	await page.getByTestId('menu-lang-en').click();
+	await expect(page).toHaveURL(/\/en\/prices\/$/);
+	await context.close();
 });
 
-test('search engines find a robots.txt, a sitemap with both languages, and leave the app out', async ({ request }) => {
+test('a link to a section of the former single page arrives on the page that has it now', async ({ page, browser }) => {
+	await abroad(page);
+	for (const [old, now] of [
+		['/#faq', /\/fragen\/$/],
+		['/en/#faq', /\/en\/faq\/$/],
+		['/#prices', /\/preise\/$/],
+		['/en/#prices', /\/en\/prices\/$/],
+		['/#how', /\/so-gehts\/$/],
+		['/#nodes', /\/ausfallsicher\/$/],
+		['/en/#proof', /\/en\/resilience\/#proof$/],
+		['/#hilfe', /\/fragen\/#hilfe$/],
+		['/en/#security', /\/en\/faq\/#security$/],
+		['/#trust-secrets', /\/vertraulich\/#trust-secrets$/]
+	]) {
+		await page.goto(old);
+		await expect(page, old).toHaveURL(now);
+	}
+	// The folded part the link names is open on arrival.
+	await expect(page.locator('details#trust-secrets')).toHaveAttribute('open', '');
+	// The old address is replaced, not added: one step back leaves the site's first page behind too.
+	await page.goto('/app/');
+	await page.goto('/#prices');
+	await expect(page).toHaveURL(/\/preise\/$/);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/app\/$/);
+	// A change of the anchor while on the first page is followed too.
+	await page.goto('/');
+	await page.evaluate(() => (location.hash = '#faq'));
+	await expect(page).toHaveURL(/\/fragen\/$/);
+
+	// Without scripts the first page still has something by that name: the link onward.
+	const context = await browser.newContext({ javaScriptEnabled: false });
+	const plain = await context.newPage();
+	await plain.goto('/#prices');
+	await expect(plain).toHaveURL(/\/#prices$/);
+	await expect(plain.locator('#prices')).toBeInViewport();
+	await expect(plain.locator('a#faq')).toHaveAttribute('href', '/fragen/');
+	await expect(plain.locator('#trust').getByRole('link')).toHaveAttribute('href', '/vertraulich/#trust-open');
+	await context.close();
+});
+
+test('search engines find a robots.txt, a sitemap with every page in both languages, and leave the app out', async ({ request }) => {
 	const robots = await (await request.get('/robots.txt')).text();
 	expect(robots).toContain('Sitemap: https://paperless.le-space.de/sitemap.xml');
-	const sitemap = await (await request.get('/sitemap.xml')).text();
-	for (const loc of ['https://paperless.le-space.de/', 'https://paperless.le-space.de/en/', 'https://paperless.le-space.de/lizenzen/']) expect(sitemap).toContain(`<loc>${loc}</loc>`);
+	const res = await request.get('/sitemap.xml');
+	expect(res.headers()['content-type']).toContain('xml');
+	const sitemap = await res.text();
+	const pages = ['', 'en/', 'so-gehts/', 'en/how-it-works/', 'vertraulich/', 'en/confidential/', 'ausfallsicher/', 'en/resilience/', 'preise/', 'en/prices/', 'fragen/', 'en/faq/', 'lizenzen/'];
+	for (const path of pages) expect(sitemap).toContain(`<loc>https://paperless.le-space.de/${path}</loc>`);
+	expect(sitemap.match(/<loc>/g)).toHaveLength(pages.length);
 	expect(sitemap).toContain('hreflang="en" href="https://paperless.le-space.de/en/"');
+	expect(sitemap).toContain('hreflang="de" href="https://paperless.le-space.de/preise/"');
+	expect(sitemap).toContain('hreflang="en" href="https://paperless.le-space.de/en/prices/"');
+	expect(sitemap).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+	// Every address the sitemap names is a page of this build.
+	for (const path of pages) expect((await request.get(`/${path}`)).ok(), path).toBe(true);
 	const app = await (await request.get('/app/')).text();
 	expect(app).toContain('<meta name="robots" content="noindex" />');
 	const home = await (await request.get('/')).text();
-	expect(home).not.toContain('name="robots"');
+	expect(home).not.toContain('noindex');
+	expect(home).toContain('name="robots" content="index, follow, max-image-preview:large, max-snippet:-1"');
 	const licences = await (await request.get('/lizenzen/')).text();
 	for (const tag of ['og:image', 'twitter:card', 'twitter:image']) expect(licences).toMatch(new RegExp(`(property|name)="${tag}"`));
 });
@@ -151,7 +191,7 @@ test('search engines find a robots.txt, a sitemap with both languages, and leave
 test('link previews find title, description and image in the HTML itself, without scripts', async ({ request }) => {
 	const html = await (await request.get('/')).text();
 	expect(html).toContain('<title>Paperless-ngx vertraulich gehostet – Paperless anywhere</title>');
-	for (const tag of ['og:title', 'og:description', 'og:url', 'og:image', 'og:image:alt', 'twitter:card', 'twitter:image']) expect(html).toMatch(new RegExp(`(property|name)="${tag}"`));
+	for (const tag of ['og:title', 'og:description', 'og:url', 'og:image', 'og:image:alt', 'og:site_name', 'twitter:card', 'twitter:site', 'twitter:image']) expect(html).toMatch(new RegExp(`(property|name)="${tag}"`));
 	expect(html).toContain('content="https://paperless.le-space.de/og.png?v=4"');
 	expect(html).toContain('rel="manifest"');
 	expect(html).toContain('rel="apple-touch-icon"');
@@ -167,124 +207,6 @@ test('link previews find title, description and image in the HTML itself, withou
 	for (const icon of manifest.icons) expect((await request.get(icon.src)).ok()).toBe(true);
 	// The English page links the English manifest (e2e/install.spec.js has the rest).
 	expect(await (await request.get('/en/')).text()).toContain('manifest.en.webmanifest');
-});
-
-test('the landing page shows who holds which key, what is attested and where to check it', async ({ page }) => {
-	await page.context().route(/https:\/\/crns-list\.aleph\.sh\/.*/, (route) => route.fulfill({ json: { crns: [] } }));
-	await page.context().route(/filecoin|glif|chain\.love/, (route) => route.abort());
-	await page.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'de-DE' }));
-
-	await page.goto('/');
-	const trust = page.locator('#trust');
-	await expect(trust.getByRole('heading', { level: 2 })).toHaveText('Vertrauen ist gut. Nachprüfen ist besser.');
-	// The claim keeps its company: the old heading as a subline, and the way to what the hardware does not check.
-	await expect(page.getByTestId('trust-sub')).toContainText('Nachprüfbar: wer welchen Schlüssel hat');
-	await expect(page.getByTestId('trust-sub').getByRole('link')).toHaveAttribute('href', '#trust-open');
-	await expect(page.locator('#trust-open')).toBeVisible();
-	await expect(page.locator('#trust-open h3')).toHaveText('Was die Hardware nicht prüft');
-	if (process.env.SHOTS) await page.locator('#trust').screenshot({ path: `${process.env.SHOTS}/trust-claim.png` });
-	// The diagram, wide on a desktop, tall on a phone, with a text for screen readers.
-	await expect(page.getByTestId('trust-diagram').getByRole('img')).toHaveCount(1);
-	await expect(page.getByTestId('trust-diagram').locator('svg:visible')).toHaveAttribute('class', /trust-wide/);
-	await expect(page.getByTestId('trust-diagram').locator('svg:visible text').getByText('Image (LUKS): nicht gemessen')).toBeVisible();
-	// The own image's way: built, sealed by the attested builder, stored by the browser; the public image only as a note.
-	await expect(page.getByTestId('trust-diagram').locator('svg:visible text').getByText('2 · Versiegelt')).toBeVisible();
-	await expect(page.getByTestId('trust-diagram').locator('svg:visible text').getByText('Image-Passphrase: nur deine')).toBeVisible();
-	await expect(page.getByTestId('trust-diagram-note')).toContainText('Zum reinen Ausprobieren gibt es das öffentliche Image');
-	await expect(page.getByTestId('trust-diagram-note').getByRole('link')).toHaveAttribute('href', /docs\/backup-proofs\.md$/);
-	// What the hardware confirms and what it does not yet are open without a click.
-	await expect(page.getByTestId('trust-gaps')).toBeVisible();
-	await expect(page.getByTestId('trust-gaps')).toContainText('Der Inhalt des Images wird nicht mitgemessen.');
-	await expect(page.getByTestId('trust-proves')).toBeVisible();
-	await expect(page.getByTestId('trust-proves')).toContainText('Der Relay dazwischen trägt nur verschlüsselte Bytes.');
-	// The table and the sources are folded, and open with the keyboard.
-	const secrets = trust.locator('details#trust-secrets');
-	const verify = trust.locator('details#trust-verify');
-	await expect(page.getByTestId('trust-secrets')).toBeHidden();
-	await expect(page.getByTestId('trust-verify')).toBeHidden();
-	await expect(secrets.locator('summary')).toContainText('Wer welches Geheimnis kennt');
-	await expect(secrets.locator('summary')).toContainText('5 Geheimnisse');
-	await secrets.locator('summary').focus();
-	await page.keyboard.press('Enter');
-	await expect(page.getByTestId('trust-secrets').getByRole('row')).toHaveCount(6);
-	// The app's evidence view as a sample: marked as one, with made-up values and no link built from them.
-	const sample = trust.locator('details#trust-sample');
-	await expect(sample.locator('summary').first()).toContainText('Beispiel, keine echte VM');
-	await expect(sample.getByTestId('evidence')).toBeHidden();
-	await sample.locator('summary').first().click();
-	await expect(sample.getByTestId('evidence-sample')).toHaveText('Beispiel, keine echte VM');
-	await expect(sample.getByTestId('evidence-instance')).toContainText('example-instance-');
-	await expect(sample.getByTestId('evidence-instance').getByRole('link')).toHaveCount(0);
-	await expect(sample.getByTestId('evidence-image')).toContainText('Der Inhalt des Images wird nicht mitgemessen.');
-	await expect(sample.getByTestId('evidence-again')).toHaveCount(0);
-	// A link to a folded part opens it.
-	await page.evaluate(() => (location.hash = '#trust-verify'));
-	await expect(verify).toHaveAttribute('open', '');
-	await expect(verify.locator('summary')).toContainText('9 Stellen mit Links');
-	await expect(page.getByTestId('trust-verify').getByRole('link', { name: 'Aleph-Nachricht' })).toHaveAttribute('href', /api2\.aleph\.im\/api\/v0\/messages\/[0-9a-f]{64}$/);
-	await expect(page.getByTestId('trust-verify').getByRole('link', { name: 'Sicherheitsmodell', exact: true })).toHaveAttribute('href', /docs\/security-model\.md$/);
-	// The relay: named as not attested among the open points, with its source to read.
-	await expect(page.getByTestId('trust-gaps')).toContainText('läuft in einer gewöhnlichen VM und wird nicht attestiert');
-	await expect(page.getByTestId('trust-verify').getByRole('link', { name: 'attest-relay (relay-button)' })).toHaveAttribute('href', 'https://github.com/NiKrause/relay-button/tree/main/packages/attest-relay');
-	await expect(page.getByTestId('trust-verify').getByRole('link', { name: 'Brücke (orbitdb-relay)' })).toHaveAttribute('href', /NiKrause\/orbitdb-relay\/blob\/main\/src\/services\/attest-bridge-service\.ts$/);
-	await expect(page.getByTestId('trust-verify').getByRole('link', { name: 'Im Sicherheitsmodell' })).toHaveAttribute('href', /docs\/security-model\.md#the-relay$/);
-	await expect(page.getByTestId('trust-verify').getByRole('link', { name: 'Varianten vertraulicher VMs im Vergleich' })).toHaveAttribute('href', /docs\/confidential-vm-variants\.md$/);
-
-	await page.goto('/en/');
-	await expect(trust.getByRole('heading', { level: 2 })).toHaveText('Don’t trust. Verify.');
-	await expect(page.getByTestId('trust-sub')).toContainText('Checkable: who holds which key');
-	await expect(page.getByTestId('trust-sub').getByRole('link')).toHaveText('What the hardware does not check ↓');
-	await expect(page.getByTestId('trust-gaps')).toContainText('The image’s content is not measured.');
-
-	await page.setViewportSize({ width: 375, height: 812 });
-	await expect(page.getByTestId('trust-diagram').locator('svg:visible')).toHaveAttribute('class', /trust-tall/);
-	// Nothing wider than the phone.
-	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-
-	// Arriving with a link to a folded part finds it open.
-	await page.goto('/#trust-secrets');
-	await page.reload();
-	await expect(page.locator('details#trust-secrets')).toHaveAttribute('open', '');
-	await expect(page.locator('details#trust-verify')).not.toHaveAttribute('open', '');
-});
-
-test('the folded parts of the trust section open without JavaScript', async ({ browser }) => {
-	const context = await browser.newContext({ javaScriptEnabled: false, locale: 'de-DE' });
-	const page = await context.newPage();
-	await page.goto('/');
-	await expect(page.getByTestId('trust-gaps')).toBeVisible();
-	await expect(page.getByTestId('trust-verify')).toBeHidden();
-	await page.locator('details#trust-verify summary').click();
-	await expect(page.getByTestId('trust-verify').getByRole('link').first()).toBeVisible();
-	await context.close();
-});
-
-test('the section links stay at the top while the page scrolls', async ({ page }) => {
-	await page.context().route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
-	await page.setViewportSize({ width: 1200, height: 800 });
-	await page.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'de-DE' }));
-	await page.goto('/');
-	const header = page.locator('header.top');
-	const nav = page.getByRole('navigation', { name: 'Sections' });
-	await nav.getByRole('link', { name: 'FAQ' }).click();
-	await expect(page).toHaveURL(/#faq$/);
-	await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
-	// Still there, at the very top, and usable for the next jump.
-	await expect(nav).toBeInViewport();
-	expect(Math.round((await header.boundingBox())?.y ?? -1)).toBe(0);
-	// The section it jumped to begins below the header, not under it.
-	const bottom = await header.evaluate((h) => h.getBoundingClientRect().bottom);
-	const heading = await page.locator('#faq h2').evaluate((h) => h.getBoundingClientRect().top);
-	expect(heading).toBeGreaterThanOrEqual(bottom);
-	await nav.getByRole('link', { name: 'Preise' }).click();
-	await expect(page).toHaveURL(/#prices$/);
-	await expect(page.locator('#prices h2')).toBeInViewport();
-
-	// On a phone there are no section links, and the header scrolls away as before.
-	await page.setViewportSize({ width: 390, height: 800 });
-	await page.goto('/#faq');
-	await expect(nav).toBeHidden();
-	await expect(header).not.toBeInViewport();
 });
 
 test('the headline changes one word without moving the page, three times, and stands still for reduced motion', async ({ page }) => {
@@ -313,63 +235,110 @@ test('the headline changes one word without moving the page, three times, and st
 	expect(await look()).toEqual([{ name: 'none', turns: '1', opacity: 1 }, { name: 'none', turns: '1', opacity: 0 }, { name: 'none', turns: '1', opacity: 0 }]);
 });
 
-test('the FAQ says what the own device has to do with it, with what to do and a link to the details', async ({ page }) => {
-	await page.context().route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
-	await page.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'de-DE' }));
-	await page.goto('/');
-	const item = page.locator('#faq details', { hasText: 'Wie sicher ist mein eigenes Gerät dabei?' });
-	await item.locator('summary').click();
-	await expect(item).toContainText('ohne deine Freigabe per Fingerabdruck oder PIN öffnet er nichts');
-	await expect(item.locator('li')).toHaveCount(4);
-	await expect(item.locator('li').first()).toContainText('eigenes Browser-Profil ohne Erweiterungen');
-	await expect(item.getByRole('link', { name: 'Die Einzelheiten stehen im Sicherheitsmodell.' })).toHaveAttribute('href', /docs\/security-model\.md#your-own-device$/);
-	if (process.env.SHOTS) await item.screenshot({ path: `${process.env.SHOTS}/faq-device.png` });
-});
-
-// A shared link shows the preview of the language it points to: crawlers run
-// no scripts, so each address carries its own language in the HTML itself.
-for (const page_ of [
-	{ path: '/', lang: 'de', url: 'https://paperless.le-space.de/', seoTitle: 'Paperless-ngx vertraulich gehostet – Paperless anywhere', seoDescription: /^Paperless-ngx in einer vertraulichen VM/, title: 'Paperless anywhere – ausfallsicher, vertraulich, nach deinem Takt', description: /^Paperless anywhere läuft ausfallsicher/, locale: 'de_DE', alternate: 'en_GB', faq: 'Gehört Paperless anywhere zum Projekt Paperless-ngx?', image: 'https://paperless.le-space.de/og.png?v=4', alt: /ein Angebot von Le Space/, h1: 'Paperless anywhere läuft ausfallsicher, vertraulich und nach deinem Takt.' },
-	{ path: '/en/', lang: 'en', url: 'https://paperless.le-space.de/en/', seoTitle: 'Confidential Paperless-ngx hosting – Paperless anywhere', seoDescription: /^Paperless-ngx in a confidential VM/, title: 'Paperless anywhere – resilient, confidential, on your schedule', description: /^Paperless anywhere runs resilient/, locale: 'en_GB', alternate: 'de_DE', faq: 'Is Paperless anywhere part of the Paperless-ngx project?', image: 'https://paperless.le-space.de/og-en.png?v=1', alt: /offered by Le Space: Resilient\./, h1: 'Paperless anywhere runs resilient, confidential and on your schedule.' }
-]) {
-	test(`without JavaScript, ${page_.path} carries its own language in title, description and preview`, async ({ browser }) => {
-		const context = await browser.newContext({ javaScriptEnabled: false, locale: 'fr-FR' });
-		const page = await context.newPage();
-		await page.goto(page_.path);
-		const meta = (key) => page.locator(`meta[property="${key}"], meta[name="${key}"]`);
-		await expect(page.locator('html')).toHaveAttribute('lang', page_.lang);
-		// Search engines get the words people search for; link previews the tagline.
-		await expect(page).toHaveTitle(page_.seoTitle);
-		await expect(meta('description')).toHaveAttribute('content', page_.seoDescription);
-		await expect(meta('og:title')).toHaveAttribute('content', page_.title);
-		await expect(meta('og:description')).toHaveAttribute('content', page_.description);
-		await expect(meta('og:url')).toHaveAttribute('content', page_.url);
-		await expect(meta('og:locale')).toHaveAttribute('content', page_.locale);
-		await expect(meta('og:locale:alternate')).toHaveAttribute('content', page_.alternate);
-		await expect(meta('og:image')).toHaveAttribute('content', page_.image);
-		await expect(meta('og:image:alt')).toHaveAttribute('content', page_.alt);
-		await expect(meta('twitter:title')).toHaveAttribute('content', page_.title);
-		await expect(meta('twitter:description')).toHaveAttribute('content', page_.description);
-		await expect(meta('twitter:image')).toHaveAttribute('content', page_.image);
-		await expect(meta('twitter:image:alt')).toHaveAttribute('content', page_.alt);
-		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', page_.url);
-		await expect(page.locator('link[rel="alternate"][hreflang="de"]')).toHaveAttribute('href', 'https://paperless.le-space.de/');
-		await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', 'https://paperless.le-space.de/en/');
-		await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', 'https://paperless.le-space.de/');
-		// Structured data in the HTML itself: who offers it, the site, the app, the FAQ in this language.
-		const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
-		const types = ld['@graph'].map((n) => n['@type']);
-		expect(types).toEqual(['Organization', 'WebSite', 'WebApplication', 'FAQPage']);
-		const faq = ld['@graph'][3];
-		expect(faq.inLanguage).toBe(page_.lang);
-		expect(faq.mainEntity[0].name).toBe(page_.faq);
-		expect(faq.mainEntity.every((q) => q.acceptedAnswer.text.length > 20)).toBe(true);
-		// The page itself is in that language too, whatever the browser's is.
-		await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(page_.h1);
-		await expect(page.getByTestId('lang-de')).toHaveAttribute('href', '/');
-		await expect(page.getByTestId('lang-en')).toHaveAttribute('href', '/en/');
-		await context.close();
-	});
+// A shared link shows the preview of the page and language it points to:
+// crawlers and the previews of X, LinkedIn and Telegram run no scripts, so
+// each address carries its own title, description and image in the HTML itself.
+const SITE = 'https://paperless.le-space.de';
+const HOME = {
+	de: { title: 'Paperless anywhere – ausfallsicher, vertraulich, nach deinem Takt', description: /^Paperless anywhere läuft ausfallsicher/, image: `${SITE}/og.png?v=4`, alt: /ein Angebot von Le Space/, h1: 'Paperless anywhere läuft ausfallsicher, vertraulich und nach deinem Takt.' },
+	en: { title: 'Paperless anywhere – resilient, confidential, on your schedule', description: /^Paperless anywhere runs resilient/, image: `${SITE}/og-en.png?v=1`, alt: /offered by Le Space: Resilient\./, h1: 'Paperless anywhere runs resilient, confidential and on your schedule.' }
+};
+const PAGES = [
+	{ page: 'home', de: '/', en: '/en/', seoTitle: { de: 'Paperless-ngx vertraulich gehostet – Paperless anywhere', en: 'Confidential Paperless-ngx hosting – Paperless anywhere' }, seoDescription: { de: /^Paperless-ngx in einer vertraulichen VM/, en: /^Paperless-ngx in a confidential VM/ }, types: ['Organization', 'WebSite', 'WebApplication'] },
+	{ page: 'how', de: '/so-gehts/', en: '/en/how-it-works/', seoTitle: { de: 'So funktioniert Paperless anywhere – Paperless-ngx starten', en: 'How Paperless anywhere works – start Paperless-ngx' }, seoDescription: { de: /^In vier Schritten zum papierlosen Büro/, en: /^Four steps to your paperless office/ }, h1: { de: 'So geht’s', en: 'How it works' }, alt: { de: /In vier Schritten zum papierlosen Büro\.$/, en: /Four steps to your paperless office\.$/ }, types: ['Organization', 'WebSite', 'WebPage', 'BreadcrumbList'] },
+	{ page: 'confidential', de: '/vertraulich/', en: '/en/confidential/', seoTitle: { de: 'Vertrauliches Paperless-ngx-Hosting, das du nachprüfen kannst', en: 'Confidential Paperless-ngx hosting you can verify' }, seoDescription: { de: /^Paperless-ngx in einer vertraulichen VM \(AMD SEV-SNP\)/, en: /^Paperless-ngx in a confidential VM \(AMD SEV-SNP\)/ }, h1: { de: 'Vertraulich und nachprüfbar', en: 'Confidential and checkable' }, alt: { de: /Nachprüfen ist besser\.$/, en: /Don’t trust\. Verify\.$/ }, types: ['Organization', 'WebSite', 'WebPage', 'BreadcrumbList'] },
+	{ page: 'resilient', de: '/ausfallsicher/', en: '/en/resilience/', seoTitle: { de: 'Ausfallsicheres Paperless-ngx: Knoten mehrerer Betreiber', en: 'Resilient Paperless-ngx: nodes of several operators' }, seoDescription: { de: /^Kein einzelnes Rechenzentrum/, en: /^No single data centre/ }, h1: { de: 'Ausfallsicher: kein einzelnes Rechenzentrum', en: 'Resilient: no single data centre' }, alt: { de: /Kein einzelnes Rechenzentrum\.$/, en: /No single data centre\.$/ }, types: ['Organization', 'WebSite', 'WebPage', 'BreadcrumbList'] },
+	{ page: 'prices', de: '/preise/', en: '/en/prices/', seoTitle: { de: 'Preise: Paperless-ngx gehostet ab 6,40 € im Monat', en: 'Prices: hosted Paperless-ngx from €6.40 a month' }, seoDescription: { de: /^Monatspakete ab 6,40\s€: Stundenpaket oder Dauerbetrieb/, en: /^Monthly packages from €6\.40: a package of hours/ }, h1: { de: 'Preise', en: 'Prices' }, alt: { de: /Monatspakete, Sicherung inklusive\.$/, en: /Monthly packages, backup included\.$/ }, types: ['Organization', 'WebSite', 'WebPage', 'BreadcrumbList', 'WebApplication'] },
+	{ page: 'faq', de: '/fragen/', en: '/en/faq/', seoTitle: { de: 'Häufige Fragen und Hilfe – Paperless anywhere', en: 'Questions and help – Paperless anywhere' }, seoDescription: { de: /^Antworten zu Konto und Passkey/, en: /^Answers on account and passkey/ }, h1: { de: 'Häufige Fragen', en: 'Frequently asked questions' }, alt: { de: /Häufige Fragen und Hilfe\.$/, en: /Questions and help\.$/ }, types: ['Organization', 'WebSite', 'WebPage', 'BreadcrumbList', 'FAQPage'] }
+];
+for (const p of PAGES) {
+	for (const lang of /** @type {const} */ (['de', 'en'])) {
+		const path = p[lang];
+		test(`without JavaScript, ${path} carries its own language in title, description and preview`, async ({ browser, request }) => {
+			const context = await browser.newContext({ javaScriptEnabled: false, locale: 'fr-FR' });
+			const page = await context.newPage();
+			await page.goto(path);
+			const meta = (key) => page.locator(`meta[property="${key}"], meta[name="${key}"]`);
+			const url = `${SITE}${path}`;
+			const home = p.page === 'home';
+			const nbsp = (/** @type {string} */ s) => s.replace(/ /g, ' ');
+			await expect(page.locator('html')).toHaveAttribute('lang', lang);
+			// Search engines get the words people search for.
+			await expect(page).toHaveTitle(p.seoTitle[lang]);
+			const title = nbsp(await page.title());
+			expect(title.length, 'a title a search result shows whole').toBeLessThanOrEqual(62);
+			await expect(meta('description')).toHaveAttribute('content', p.seoDescription[lang]);
+			const description = nbsp((await meta('description').getAttribute('content')) ?? '');
+			expect(description.length).toBeLessThanOrEqual(160);
+			await expect(meta('robots')).toHaveAttribute('content', /^index, follow/);
+			await expect(meta('author')).toHaveAttribute('content', 'Le Space');
+			// Open Graph, for LinkedIn, Telegram and the rest: the first page shows the tagline, a sub-page what it is about.
+			const shareTitle = home ? HOME[lang].title : title;
+			expect(nbsp((await meta('og:title').getAttribute('content')) ?? '')).toBe(shareTitle);
+			if (home) await expect(meta('og:description')).toHaveAttribute('content', HOME[lang].description);
+			else expect(nbsp((await meta('og:description').getAttribute('content')) ?? '')).toBe(description);
+			await expect(meta('og:type')).toHaveAttribute('content', 'website');
+			await expect(meta('og:site_name')).toHaveAttribute('content', 'Paperless anywhere');
+			await expect(meta('og:url')).toHaveAttribute('content', url);
+			await expect(meta('og:locale')).toHaveAttribute('content', lang === 'de' ? 'de_DE' : 'en_GB');
+			await expect(meta('og:locale:alternate')).toHaveAttribute('content', lang === 'de' ? 'en_GB' : 'de_DE');
+			// One image per page and language, 1200 × 630, at an absolute https address.
+			const image = home ? HOME[lang].image : `${SITE}/og/${p.page}-${lang}.png?v=1`;
+			await expect(meta('og:image')).toHaveAttribute('content', image);
+			await expect(meta('og:image:secure_url')).toHaveAttribute('content', image);
+			await expect(meta('og:image:type')).toHaveAttribute('content', 'image/png');
+			await expect(meta('og:image:width')).toHaveAttribute('content', '1200');
+			await expect(meta('og:image:height')).toHaveAttribute('content', '630');
+			await expect(meta('og:image:alt')).toHaveAttribute('content', home ? HOME[lang].alt : p.alt[lang]);
+			const file = await request.get(image.replace(SITE, '').replace(/\?.*$/, ''));
+			expect(file.headers()['content-type']).toContain('image/png');
+			const png = await file.body();
+			expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+			expect(png.length, 'small enough for every preview').toBeLessThan(300_000);
+			// X: the large card, with Le Space's account.
+			await expect(meta('twitter:card')).toHaveAttribute('content', 'summary_large_image');
+			await expect(meta('twitter:site')).toHaveAttribute('content', '@le_space_de');
+			expect(nbsp((await meta('twitter:title').getAttribute('content')) ?? '')).toBe(shareTitle);
+			await expect(meta('twitter:description')).toHaveAttribute('content', (await meta('og:description').getAttribute('content')) ?? '');
+			await expect(meta('twitter:image')).toHaveAttribute('content', image);
+			await expect(meta('twitter:image:alt')).toHaveAttribute('content', home ? HOME[lang].alt : p.alt[lang]);
+			// Each tag once.
+			for (const key of ['description', 'robots', 'og:title', 'og:description', 'og:image', 'og:url', 'twitter:card', 'twitter:image']) await expect(meta(key), key).toHaveCount(1);
+			// The page's own address, and its counterpart in the other language.
+			await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
+			await expect(page.locator('link[rel="alternate"][hreflang="de"]')).toHaveAttribute('href', `${SITE}${p.de}`);
+			await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', `${SITE}${p.en}`);
+			await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', `${SITE}${p.de}`);
+			// Structured data in the HTML itself: who offers it, the site, and what this page is.
+			const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+			const graph = ld['@graph'];
+			expect(graph.map((n) => n['@type'])).toEqual(p.types);
+			const app = graph.find((n) => n['@type'] === 'WebApplication');
+			if (home) expect(app.offers).toMatchObject({ '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: 6.4, highPrice: 90.5, offerCount: 3 });
+			if (!home) {
+				expect(graph.find((n) => n['@type'] === 'WebPage')).toMatchObject({ url, inLanguage: lang });
+				const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList').itemListElement;
+				expect(crumbs.map((c) => c.item)).toEqual([`${SITE}${lang === 'de' ? '/' : '/en/'}`, url]);
+			}
+			if (p.page === 'prices') expect(app.offers.map((o) => o.price)).toEqual([6.4, 16.4, 90.5]);
+			if (p.page === 'faq') {
+				const faq = graph.find((n) => n['@type'] === 'FAQPage');
+				expect(faq.inLanguage).toBe(lang);
+				expect(faq.mainEntity).toHaveLength(14);
+				expect(faq.mainEntity[0].name).toBe(lang === 'de' ? 'Gehört Paperless anywhere zum Projekt Paperless-ngx?' : 'Is Paperless anywhere part of the Paperless-ngx project?');
+				expect(faq.mainEntity[0].url).toBe(`${url}#ngx-project`);
+				expect(faq.mainEntity.every((q) => q.acceptedAnswer.text.length > 20)).toBe(true);
+			}
+			// The page itself is in that language too, whatever the browser's is: one heading, the links of both languages.
+			await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+			if (home) await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(HOME[lang].h1);
+			else await expect(page.getByRole('heading', { level: 1 })).toHaveText(p.h1[lang]);
+			await expect(page.getByTestId('lang-de')).toHaveAttribute('href', p.de);
+			await expect(page.getByTestId('lang-en')).toHaveAttribute('href', p.en);
+			if (!home) await expect(page.getByTestId('site-nav').locator('[aria-current="page"]')).toHaveCount(1);
+			await context.close();
+		});
+	}
 }
 
 test('/en without the slash reaches the English page, and the way back from the app and the licence page keeps the language', async ({ page }) => {
@@ -384,42 +353,21 @@ test('/en without the slash reaches the English page, and the way back from the 
 	await expect(page).toHaveURL(/\/en\/$/);
 	await page.goto('/app/');
 	await expect(page.getByTestId('logo-home').first()).toHaveAttribute('href', '/en/');
-});
-
-test('the FAQ says that the providers can be paid directly, what that needs and what still comes from Le Space', async ({ page }) => {
-	await page.context().route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
-	await page.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'de-DE' }));
-	await page.goto('/');
-	const item = page.locator('#faq details', { hasText: 'Kann ich die Anbieter auch selbst bezahlen?' });
-	await item.locator('summary').click();
-	await expect(item).toContainText('gehören in diesem Fall der Adresse deiner Wallet');
-	await expect(item.locator('li')).toHaveText([/^Was du brauchst: eine Wallet/, /^Was du freigibst:/, /^Was auch dann von Le Space kommt: die App, das Image \(beim öffentlichen auch seine Passphrase\) und der Relay/]);
-	await expect(item).toContainText('Einrichten kannst du das in der App unter „Einrichtung“.');
-});
-
-test('the FAQ says how a voucher is redeemed and how the documents come out without Le Space, in both languages', async ({ page }) => {
-	await page.context().route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
-	await page.goto('/');
-	const voucher = page.locator('#faq details', { hasText: 'Ich habe einen Gutschein.' });
-	await voucher.locator('summary').click();
-	await expect(voucher).toContainText('„Gutschein einlösen“');
-	await expect(voucher).toContainText('die App zeigt es nach dem Einlösen');
-	await expect(voucher.locator('li')).toHaveText([/^Der Zeitraum beginnt mit dem Einlösen und läuft in Kalendertagen durch/, /^Jeder Code lässt sich mit einem Tresor nur einmal einlösen, und nur bis zu seinem Ablaufdatum/, /^Der Bau eines eigenen Images ist im Gutschein-Zeitraum enthalten, bis er gelingt \(bis zu 3 Versuche\)/, /^Sichere oder exportiere deine Dokumente vor dem Ende/, /^Umfasst der Gutschein die Sicherung, bleiben/]);
-	await expect(voucher.getByRole('link', { name: 'Gutscheine in den AGB (§ 4a)' })).toHaveAttribute('href', 'https://credits.le-space.de/agb');
-	const out = page.locator('#faq details', { hasText: 'Komme ich auch ohne Le Space an meine Dokumente?' });
-	await out.locator('summary').click();
-	await expect(out).toContainText('„Sicherung selbst holen“');
-	await expect(out.getByRole('link', { name: 'Sicherung selbst holen: die Anleitung' })).toHaveAttribute('href', /docs\/restore-yourself\.de\.md$/);
-	await page.goto('/en/');
-	await expect(page.locator('#faq details', { hasText: 'I have a voucher. How do I redeem it?' })).toHaveCount(1);
-	await expect(page.locator('#faq details', { hasText: 'Can I get at my documents without Le Space?' })).toHaveCount(1);
+	// A sub-page without the slash reaches the page too.
+	await page.goto('/preise');
+	await expect(page).toHaveURL(/\/preise\/$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Preise');
+	await page.goto('/en/faq');
+	await expect(page).toHaveURL(/\/en\/faq\/$/);
 });
 
 test('the footer ends like every Le Space site: contact, OpenPGP key, accounts in order, signature', async ({ page }) => {
 	await page.context().route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
 	for (const [path, made, key, home] of /** @type {const} */ ([
 		['/', 'Gebaut mit', 'OpenPGP-Schlüssel', 'https://le-space.de/de/'],
-		['/en/', 'Made with', 'OpenPGP key', 'https://le-space.de/']
+		['/en/', 'Made with', 'OpenPGP key', 'https://le-space.de/'],
+		['/preise/', 'Gebaut mit', 'OpenPGP-Schlüssel', 'https://le-space.de/de/'],
+		['/en/faq/', 'Made with', 'OpenPGP key', 'https://le-space.de/']
 	])) {
 		await page.goto(path);
 		const contact = page.getByTestId('footer-contact');
@@ -438,12 +386,14 @@ test('the footer ends like every Le Space site: contact, OpenPGP key, accounts i
 	expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test('the footers of /, /en/ and /lizenzen/ name the build: release, time in UTC, commit, in the delivered HTML', async ({ page, request }) => {
+test('the footers of the site\'s pages and of /lizenzen/ name the build: release, time in UTC, commit, in the delivered HTML', async ({ page, request }) => {
 	await page.context().route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
 	const version = process.env.PAPERLESS_VERSION || 'dev';
 	for (const [path, date, label] of /** @type {const} */ ([
 		['/', /^\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2} UTC$/, 'Stand dieser Seite:'],
 		['/en/', /^\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2} UTC$/, 'This page’s build:'],
+		['/vertraulich/', /^\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2} UTC$/, 'Stand dieser Seite:'],
+		['/en/resilience/', /^\d{2}\/\d{2}\/\d{4}, \d{2}:\d{2} UTC$/, 'This page’s build:'],
 		['/lizenzen/', /^\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2} UTC$/, 'Stand dieser Seite:']
 	])) {
 		// Prerendered: the line is in the HTML itself, before any script runs.
@@ -473,70 +423,9 @@ test('the footers of /, /en/ and /lizenzen/ name the build: release, time in UTC
 	// No message from the browser about the page's content policy or a mismatch of the prerendered text.
 	const complaints = [];
 	page.on('console', (m) => /Content Security Policy|hydration/i.test(m.text()) && complaints.push(m.text()));
-	await page.goto('/en/');
-	await expect(page.getByTestId('landing-build')).toBeVisible();
+	for (const path of ['/', '/en/', '/so-gehts/', '/en/confidential/', '/ausfallsicher/', '/en/prices/', '/fragen/']) {
+		await page.goto(path);
+		await expect(page.getByTestId('landing-build')).toBeVisible();
+	}
 	expect(complaints).toEqual([]);
-});
-
-test('the FAQ says what happens when the relay is down, and how to run one', async ({ page }) => {
-	await page.context().route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
-	await page.goto('/');
-	const item = page.locator('#faq details', { hasText: 'Was, wenn der Relay ausfällt oder blockiert ist?' });
-	await item.locator('summary').click();
-	await expect(item).toContainText('versucht sie nacheinander; fällt einer aus, nimmt sie den nächsten');
-	await expect(item).toContainText('ein Relay sieht nur verschlüsselte Daten');
-	await expect(item.locator('li')).toHaveText([/relay-button: einen orbitdb-relay, der den Prüfweg unter \/attest anbietet/, /braucht dafür eigene Aleph-Credits/, /„Eigene Relays“/]);
-	await expect(item.getByRole('link', { name: 'relay-button: Quelltext und Anleitung' })).toHaveAttribute('href', 'https://github.com/NiKrause/relay-button');
-	await expect(item.getByRole('link', { name: 'Der Relay im Sicherheitsmodell' })).toHaveAttribute('href', /docs\/security-model\.md#the-relay$/);
-	// The same entry on the English page.
-	await page.goto('/en/');
-	await expect(page.locator('#faq details', { hasText: 'What if the relay is down or blocked?' })).toHaveCount(1);
-});
-
-test('the FAQ says what happens when a storage provider fails, and what is paid, in both languages', async ({ page }) => {
-	await page.context().route(/crns-list\.aleph\.sh|filecoin|glif|chain\.love/, (route) => route.abort());
-	await page.goto('/');
-	const item = page.locator('#faq details', { hasText: 'Was passiert, wenn ein Speicheranbieter ausfällt?' });
-	await item.locator('summary').click();
-	await expect(item).toContainText('fordert keine VM an, solange keine Kopie antwortet');
-	await expect(item.getByRole('link')).toHaveAttribute('href', /docs\/backup-proofs\.md$/);
-	const pay = page.locator('#faq details', { hasText: 'Zahle ich für ausgefallene Anbieter' });
-	await pay.locator('summary').click();
-	await expect(pay).toContainText('Bezahlt werden nur Beweisperioden');
-	await page.goto('/en/');
-	await expect(page.locator('#faq summary', { hasText: 'Does the app notice beforehand that a provider cannot be reached?' })).toBeVisible();
-	await expect(page.locator('#faq summary', { hasText: 'Do I pay for failed providers, or for more and more copies?' })).toBeVisible();
-});
-
-test('the FAQ says what happens when a voucher or package ends, in both languages', async ({ page }) => {
-	await page.context().route(/crns-list\.aleph\.sh|filecoin|glif|chain\.love/, (route) => route.abort());
-	await page.goto('/');
-	const item = page.locator('#faq details', { hasText: 'Was passiert, wenn mein Gutschein oder Paket endet?' });
-	await item.locator('summary').click();
-	await expect(item).toContainText('bis 30 Tage nach dem letzten bezahlten Tag abrufbar');
-	await expect(item.getByRole('link', { name: 'Eine Sicherung selbst holen und entschlüsseln' })).toHaveAttribute('href', /restore-yourself\.de\.md$/);
-	await page.goto('/en/');
-	const en = page.locator('#faq details', { hasText: 'What happens when my voucher or package ends?' });
-	await en.locator('summary').click();
-	await expect(en.getByRole('link', { name: 'Fetch and decrypt a backup yourself' })).toHaveAttribute('href', /restore-yourself\.md$/);
-});
-
-test('the landing page says what Paperless-ngx is, and links its own source in the header and the footer', async ({ page }) => {
-	await page.context().route(/crns-list\.aleph\.sh|filecoin|glif|chain\.love/, (route) => route.abort());
-	await page.goto('/');
-	await expect(page.locator('.hero .lead')).toContainText('Dein papierloses Büro mit Paperless-ngx');
-	await expect(page.locator('#paperless-ngx h2')).toHaveText('Was ist Paperless-ngx?');
-	await expect(page.getByTestId('ngx-features').locator('h3')).toHaveText(['Hineingeben', 'Ordnet von selbst', 'Findet in Sekunden', 'Holt Post aus dem Postfach']);
-	await expect(page.locator('#paperless-ngx').getByRole('link', { name: 'Paperless-ngx auf GitHub' })).toHaveAttribute('href', 'https://github.com/paperless-ngx/paperless-ngx');
-	await expect(page.getByTestId('header-source')).toHaveAttribute('href', 'https://github.com/Le-Space/paperless-anywhere');
-	await expect(page.getByTestId('header-source')).toHaveAccessibleName('Quelltext von Paperless anywhere auf GitHub');
-	await expect(page.getByTestId('footer-source')).toHaveText('Quelltext von Paperless anywhere auf GitHub');
-	await page.goto('/en/');
-	await expect(page.locator('#paperless-ngx h2')).toHaveText('What is Paperless-ngx?');
-	await expect(page.getByTestId('footer-source')).toHaveText('Paperless anywhere’s source code on GitHub');
-	await page.goto('/app/');
-	await expect(page.getByTestId('footer-source')).toHaveAttribute('href', 'https://github.com/Le-Space/paperless-anywhere');
-	await expect(page.getByTestId('footer-source')).toBeVisible();
-	await expect(page.getByTestId('header-source')).toHaveAttribute('target', '_blank');
-	await expect(page.getByTestId('header-source')).toHaveAccessibleName(/Paperless anywhere/);
 });

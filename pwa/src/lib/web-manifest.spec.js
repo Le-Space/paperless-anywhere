@@ -52,9 +52,9 @@ describe('the web app manifests', () => {
 		for (const shot of SCREENSHOTS) for (const lang of LANGS) expect(install[lang].screens[shot.name], `${lang}: ${shot.name}`).toBeTruthy();
 	});
 
-	it('lead the shortcuts to the landing page of their language', () => {
-		expect(webManifest('de').shortcuts.map((s) => s.url)).toEqual(['/#prices', '/#faq']);
-		expect(webManifest('en').shortcuts.map((s) => s.url)).toEqual(['/en/#prices', '/en/#faq']);
+	it('lead the shortcuts to the prices and the questions in their language', () => {
+		expect(webManifest('de').shortcuts.map((s) => s.url)).toEqual(['/preise/', '/fragen/']);
+		expect(webManifest('en').shortcuts.map((s) => s.url)).toEqual(['/en/prices/', '/en/faq/']);
 	});
 
 	it('give Chrome its larger dialog: narrow and wide screenshots, each a file of the size it declares', () => {

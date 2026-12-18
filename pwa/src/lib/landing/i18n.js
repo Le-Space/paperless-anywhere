@@ -38,7 +38,8 @@ export const texts = {
 		seoTitle: 'Paperless-ngx vertraulich gehostet – Paperless anywhere',
 		seoDescription: 'Paperless-ngx in einer vertraulichen VM: dein papierloses Büro mit Dokumentenmanagement, ausfallsicher, verschlüsselt gesichert. Ohne Konto, mit Passkey.',
 		ogImageAlt: 'Paperless anywhere, Paperless-ngx in vertraulichen VMs, ein Angebot von Le Space: Ausfallsicher. Vertraulich. Nach deinem Takt.',
-		nav: { how: 'So geht’s', tee: 'Vertraulich', nodes: 'Ausfallsicher', storage: 'Sicherungen', trust: 'Nachprüfbar', prices: 'Preise', faq: 'FAQ' },
+		nav: { how: 'So geht’s', tee: 'Vertraulich', nodes: 'Ausfallsicher', prices: 'Preise', faq: 'FAQ' },
+		// The line under the name in the app's header.
 		tagline: 'Paperless-ngx in vertraulichen VMs · ein Angebot von Le Space',
 		disclaimer: DISCLAIMER.de,
 		open: 'Paperless anywhere starten',
@@ -50,14 +51,13 @@ export const texts = {
 			before: 'Paperless anywhere läuft',
 			words: ['ausfallsicher.', 'vertraulich.', 'nach deinem Takt.'],
 			full: 'Paperless anywhere läuft ausfallsicher, vertraulich und nach deinem Takt.',
-			lead: 'Dein papierloses Büro mit Paperless-ngx: Es liest deine Scans und PDFs, ordnet sie und findet jedes in Sekunden. Wir betreiben es vertraulich und ausfallsicher – rund um die Uhr oder nur, wenn du es brauchst.'
+			lead: 'Dein papierloses Büro mit Paperless-ngx, vertraulich und ausfallsicher betrieben – rund um die Uhr oder nur, wenn du es brauchst.'
 		},
 		points: [
-			{ t: 'Ausfallsicher', d: 'Kein einzelnes Rechenzentrum: Gerechnet wird auf Knoten mehrerer Betreiber, gesichert bei mehreren unabhängigen Speicheranbietern. Fällt ein Knoten aus, startest du auf einem anderen.' },
-			{ t: 'Vertraulich und nachprüfbar', d: 'Speicher und Platte der VM sind verschlüsselt; der Betreiber des Knotens kann sie nicht lesen. Was der Prozessor bestätigt, musst du uns nicht glauben: Du kannst es prüfen. Was er nicht prüft, steht daneben, unter „Nachprüfbar“.' },
-			{ t: 'Rund um die Uhr oder nach Gebrauch', d: 'Ein Monatspaket, das zu deinem Betrieb passt: Dauerbetrieb rund um die Uhr, oder ein Stundenpaket zum Starten, Arbeiten und Stoppen.' }
+			{ t: 'Ausfallsicher', d: 'Kein einzelnes Rechenzentrum: Fällt ein Knoten aus, startest du auf einem anderen.' },
+			{ t: 'Vertraulich und nachprüfbar', d: 'Speicher und Platte der VM sind verschlüsselt; der Betreiber des Knotens kann sie nicht lesen. Was der Prozessor bestätigt, kannst du selbst prüfen.' },
+			{ t: 'Rund um die Uhr oder nach Gebrauch', d: 'Ein Monatspaket: Dauerbetrieb rund um die Uhr, oder Stunden zum Starten, Arbeiten und Stoppen.' }
 		],
-		trustHint: 'Vertrauen ist gut, nachprüfen ist besser: wer welchen Schlüssel hat, was die Hardware bestätigt und was nicht',
 		// What Paperless-ngx is, for people who do not know it, from its own
 		// feature list (docs.paperless-ngx.com). The OCR languages are those the
 		// image sets (rootfs/files/compose.yml); stars as on GitHub, 2026-11-17.
@@ -280,13 +280,14 @@ export const texts = {
 		},
 		faq: {
 			title: 'Häufige Fragen',
+			groups: { basics: 'Grundlagen', prices: 'Preise, Pakete, Gutscheine', backups: 'Sicherungen und Ausfälle', security: 'Sicherheit' },
 			items: [
-				{ q: 'Gehört Paperless anywhere zum Projekt Paperless-ngx?', a: DISCLAIMER.de },
-				{ q: 'Was ist Paperless-ngx?', a: 'Paperless-ngx ist die Open-Source-Software, die in deiner VM läuft: Sie liest Dokumente ein, erkennt den Text und macht sie durchsuchbar. Mit Paperless anywhere läuft sie in deiner eigenen vertraulichen VM, rund um die Uhr oder auf Abruf, und wird gesichert.' },
-				{ q: 'Bekommen alle dieselbe Software?', a: 'Ja, das System ist für alle gleich – verschlüsselt aber für jede Instanz eigens. Deine Paperless läuft immer mit deinem eigenen Image: Ein geprüfter Build-Dienst versiegelt das System mit einer Passphrase aus deinem Tresor, die Le Space nicht kennt. Mit Paket oder Gutschein ist der Bau enthalten; läuft eine Paperless noch auf dem öffentlichen Image, bekommt sie ihr eigenes beim nächsten Start. Zum reinen Ausprobieren gibt es das öffentliche Image: Es startet leer, ohne Sicherungen und ohne feste Adresse. Wie man Image und Dienst nachprüft, beschreibt die Dokumentation.' },
-				{ q: 'Brauche ich ein Konto?', a: 'Für den Tresor nicht. Ein Passkey auf deinem Gerät öffnet ihn; die 24 Wörter sind der Weg zurück, falls das Gerät fehlt. Le Space kann den Tresor weder öffnen noch wiederherstellen. Beim Kauf eines Pakets fragt der Zahlungsdienst Stripe nach einer E-Mail-Adresse, für Beleg und Abo.' },
+				{ id: 'ngx-project', group: 'basics', q: 'Gehört Paperless anywhere zum Projekt Paperless-ngx?', a: DISCLAIMER.de },
+				{ id: 'what-is-ngx', group: 'basics', q: 'Was ist Paperless-ngx?', a: 'Paperless-ngx ist die Open-Source-Software, die in deiner VM läuft: Sie liest Dokumente ein, erkennt den Text und macht sie durchsuchbar. Mit Paperless anywhere läuft sie in deiner eigenen vertraulichen VM, rund um die Uhr oder auf Abruf, und wird gesichert.' },
+				{ id: 'same-software', group: 'basics', q: 'Bekommen alle dieselbe Software?', a: 'Ja, das System ist für alle gleich – verschlüsselt aber für jede Instanz eigens. Deine Paperless läuft immer mit deinem eigenen Image: Ein geprüfter Build-Dienst versiegelt das System mit einer Passphrase aus deinem Tresor, die Le Space nicht kennt. Mit Paket oder Gutschein ist der Bau enthalten; läuft eine Paperless noch auf dem öffentlichen Image, bekommt sie ihr eigenes beim nächsten Start. Zum reinen Ausprobieren gibt es das öffentliche Image: Es startet leer, ohne Sicherungen und ohne feste Adresse. Wie man Image und Dienst nachprüft, beschreibt die Dokumentation.' },
+				{ id: 'account', group: 'basics', q: 'Brauche ich ein Konto?', a: 'Für den Tresor nicht. Ein Passkey auf deinem Gerät öffnet ihn; die 24 Wörter sind der Weg zurück, falls das Gerät fehlt. Le Space kann den Tresor weder öffnen noch wiederherstellen. Beim Kauf eines Pakets fragt der Zahlungsdienst Stripe nach einer E-Mail-Adresse, für Beleg und Abo.' },
 				{
-					q: 'Kann ich die Anbieter auch selbst bezahlen?',
+					id: 'pay-providers', group: 'prices', q: 'Kann ich die Anbieter auch selbst bezahlen?',
 					a: 'Ja. Statt eines Pakets bezahlst du dann die Anbieter direkt aus deiner eigenen Wallet. Die VM bei Aleph und die Sicherungen bei Filecoin gehören in diesem Fall der Adresse deiner Wallet.',
 					tips: [
 						'Was du brauchst: eine Wallet (zum Beispiel MetaMask), Aleph-Credits für die VM und für die Sicherungen USDFC und etwas FIL.',
@@ -296,7 +297,7 @@ export const texts = {
 					after: 'Einrichten kannst du das in der App unter „Einrichtung“.'
 				},
 				{
-					q: 'Was, wenn der Relay ausfällt oder blockiert ist?',
+					id: 'relay', group: 'backups', q: 'Was, wenn der Relay ausfällt oder blockiert ist?',
 					a: 'Die App sucht bei jedem Start die laufenden Relays von Le Space und versucht sie nacheinander; fällt einer aus, nimmt sie den nächsten. Ist gerade keiner erreichbar, hilft ein eigener. An der Sicherheit ändert das nichts: Geprüft wird in deinem Browser, und ein Relay sieht nur verschlüsselte Daten, ob er von Le Space ist, von dir oder von jemand anderem. Es geht allein darum, dass die Verbindung zustande kommt.',
 					tips: [
 						'Einen eigenen Relay startet jeder mit dem offenen Projekt relay-button: einen orbitdb-relay, der den Prüfweg unter /attest anbietet.',
@@ -309,7 +310,7 @@ export const texts = {
 					]
 				},
 				{
-					q: 'Was passiert, wenn ein Speicheranbieter ausfällt?',
+					id: 'provider-fails', group: 'backups', q: 'Was passiert, wenn ein Speicheranbieter ausfällt?',
 					a: 'Deine Sicherung liegt in mehreren Kopien bei verschiedenen Anbietern, möglichst bei unabhängigen Betreibern. Fällt einer aus, liefern die anderen.',
 					tips: [
 						'Oben in der App zeigen zwei Lichter, ob die Kopien deiner neuesten Sicherung antworten und ob sie bei verschiedenen Betreibern liegen. Die App fragt dafür selbst bei den Anbietern nach, alle fünf Minuten, solange die Seite offen ist.',
@@ -319,12 +320,12 @@ export const texts = {
 					more: { text: 'Wie die Anbieter beweisen, dass sie deine Sicherung noch haben', href: 'https://github.com/Le-Space/paperless-anywhere/blob/main/docs/backup-proofs.md' }
 				},
 				{
-					q: 'Merkt die App vorher, dass ein Anbieter nicht erreichbar ist?',
+					id: 'provider-check', group: 'backups', q: 'Merkt die App vorher, dass ein Anbieter nicht erreichbar ist?',
 					a: 'Zum Teil. Die App fragt die Anbieter deiner neuesten Sicherung regelmäßig selbst und zeigt das Ergebnis oben als Licht. Vor einem Start mit Wiederherstellung und vor „Sichern und beenden“ fragt sie noch einmal; antwortet keiner, hält sie an und sagt es dir. Die automatischen Sicherungen alle zwei Stunden gehen an die eingestellten Anbieter; einen Ersatz für einen ausgefallenen Anbieter schlägt die App noch nicht von sich aus vor.',
 					after: 'Die Lichter zeigen nur, ob ein Anbieter antwortet. Ob er deine Daten noch hat, beweist er auf der Chain; das zeigt die App unter „Was die Chain sagt“.'
 				},
 				{
-					q: 'Zahle ich für ausgefallene Anbieter oder für immer mehr Kopien?',
+					id: 'provider-costs', group: 'prices', q: 'Zahle ich für ausgefallene Anbieter oder für immer mehr Kopien?',
 					a: 'Mit einem Paket nicht: Die Sicherung ist im Paket enthalten, zu einem festen Preis. Was die Anbieter dafür bekommen, regelt der Vertrag von Filecoin Warm Storage auf der Chain, und so gilt es auch, wenn du sie selbst aus deiner Wallet bezahlst:',
 					tips: [
 						'Bezahlt werden nur Beweisperioden, in denen der Anbieter bewiesen hat, dass er die Daten noch hat. Ein ausgefallener Anbieter verdient für diese Zeit nichts.',
@@ -336,7 +337,7 @@ export const texts = {
 					more: { text: 'Beweise, Fristen und Bezahlung im Einzelnen', href: 'https://github.com/Le-Space/paperless-anywhere/blob/main/docs/backup-proofs.md' }
 				},
 				{
-					q: 'Wie sicher ist mein eigenes Gerät dabei?',
+					id: 'own-device', group: 'security', q: 'Wie sicher ist mein eigenes Gerät dabei?',
 					a: 'Deine Dokumente liegen verschlüsselt in der VM und in den Sicherungen, und die Schlüssel dazu entstehen nur bei dir, wenn du den Tresor öffnest. Die Grenze ist der Browser auf deinem Gerät, wie bei jeder Web-App und jedem Passwortmanager im Browser: Was dort offen liegt, kann eine Browser-Erweiterung mit Zugriff auf die Seite oder Schadsoftware mitlesen. An den Passkey selbst kommt sie nicht, und ohne deine Freigabe per Fingerabdruck oder PIN öffnet er nichts. Mit wenig Aufwand bist du auf der sicheren Seite:',
 					tips: [
 						'Nutze für Paperless anywhere ein eigenes Browser-Profil ohne Erweiterungen und installiere die App dort.',
@@ -346,9 +347,9 @@ export const texts = {
 					],
 					more: { text: 'Die Einzelheiten stehen im Sicherheitsmodell.', href: 'https://github.com/Le-Space/paperless-anywhere/blob/main/docs/security-model.md#your-own-device' }
 				},
-				{ q: 'Was kostet es, wenn Paperless anywhere nicht läuft?', a: 'Stunden verbraucht nur eine laufende Instanz. Dein Monatspaket läuft aber weiter und wird jeden Monat berechnet, bis du kündigst. Die Sicherung ist im Paket enthalten und läuft mit ihm weiter. Nach dem Ende des bezahlten Zeitraums entstehen keine neuen Sicherungen; die vorhandenen bleiben noch mindestens 30 Tage abrufbar.' },
+				{ id: 'cost-idle', group: 'prices', q: 'Was kostet es, wenn Paperless anywhere nicht läuft?', a: 'Stunden verbraucht nur eine laufende Instanz. Dein Monatspaket läuft aber weiter und wird jeden Monat berechnet, bis du kündigst. Die Sicherung ist im Paket enthalten und läuft mit ihm weiter. Nach dem Ende des bezahlten Zeitraums entstehen keine neuen Sicherungen; die vorhandenen bleiben noch mindestens 30 Tage abrufbar.' },
 				{
-					q: 'Was passiert, wenn mein Gutschein oder Paket endet?',
+					id: 'package-ends', group: 'prices', q: 'Was passiert, wenn mein Gutschein oder Paket endet?',
 					a: 'Ein Monatspaket verlängert sich jeden Monat, bis du kündigst. Ein Gutschein endet nach seiner Laufzeit oder wenn seine Stunden verbraucht sind. Drei Tage vor einem Ende, das nicht verlängert wird, zeigt die App eine Warnung mit dem genauen Zeitpunkt, am letzten Tag noch deutlicher. Endet ein bezahltes Paket, schreiben wir dir außerdem drei Tage und einen Tag vorher, nach Möglichkeit an die Adresse, die du beim Bezahlen angegeben hast.',
 					tips: [
 						'Vor dem Ende: Stoppe Paperless mit „Sichern und beenden“. Dann sind deine Dokumente vollständig in der Sicherung, und die VM ist gelöscht.',
@@ -363,7 +364,7 @@ export const texts = {
 					]
 				},
 				{
-					q: 'Ich habe einen Gutschein. Wie löse ich ihn ein?',
+					id: 'voucher', group: 'prices', q: 'Ich habe einen Gutschein. Wie löse ich ihn ein?',
 					a: 'In der App, ohne Zahlung: Lege deinen Tresor an und gib den Code (PA-…) unter „Gutschein einlösen“ ein. Ein Gutschein gibt dir einen festen Zeitraum, meist einige Tage. Was er umfasst, also wie viele Tage, wie viele Stunden und ob die Sicherung dabei ist, steht auf dem Gutschein; die App zeigt es nach dem Einlösen.',
 					tips: [
 						'Der Zeitraum beginnt mit dem Einlösen und läuft in Kalendertagen durch, auch wenn Paperless nicht läuft. Er verlängert sich nicht und geht in kein Abo über; wer weitermachen will, schließt ein Paket ab.',
@@ -375,7 +376,7 @@ export const texts = {
 					links: [{ text: 'Gutscheine in den AGB (§ 4a)', href: TERMS_URL }]
 				},
 				{
-					q: 'Komme ich auch ohne Le Space an meine Dokumente?',
+					id: 'without-le-space', group: 'backups', q: 'Komme ich auch ohne Le Space an meine Dokumente?',
 					a: 'Ja, jederzeit und ohne Entgelt. In Paperless-ngx exportierst du deine Dokumente mit ihren Metadaten. Und deine Sicherungen liegen bei unabhängigen Speicheranbietern: Die App holt eine davon auch ohne laufende VM direkt dort ab und entschlüsselt sie in deinem Browser, oder sie gibt dir eine Anleitung, mit der du das auf deinem eigenen Rechner tust, mit curl und age. Heraus kommt ein Zip mit deinen Dokumenten, das sich in ein leeres Paperless-ngx einspielen lässt.',
 					tips: [
 						'In der App steht das unter „Erweitert“, bei der Wahl der Sicherung: „Sicherung selbst holen“.',
@@ -416,6 +417,21 @@ export const texts = {
 			gpl: { title: 'Text der GPL-3.0', show: 'Lizenztext anzeigen (Englisch, wie veröffentlicht)' },
 			back: 'Zur Startseite'
 		},
+		// The site's frame: navigation, the first page's short lines, and what each
+		// sub-page says to search engines and in a link preview (title to about 60
+		// characters, description to about 155; `card` is the line on its preview image).
+		site: {
+			pages: 'Seiten', footerPages: 'Seiten, Fußzeile', menu: 'Menü', onPage: 'Auf dieser Seite', related: 'Fragen dazu', more: 'Mehr dazu', allPrices: 'Alle Preise', start: 'Starten', home: 'Zur Startseite', crumb: 'Start',
+			priceFrom: (price) => `Ab ${price} im Monat, Sicherung inklusive.`,
+			cardAlt: (line) => `Paperless anywhere, ein Angebot von Le Space: ${line}`
+		},
+		pages: {
+			how: { seoTitle: 'So funktioniert Paperless anywhere – Paperless-ngx starten', seoDescription: 'In vier Schritten zum papierlosen Büro: Tresor mit Passkey anlegen, starten, mit Paperless-ngx arbeiten, sichern und beenden. Ohne Konto, ohne eigenen Server.', card: 'In vier Schritten zum papierlosen Büro.' },
+			confidential: { h1: 'Vertraulich und nachprüfbar', seoTitle: 'Vertrauliches Paperless-ngx-Hosting, das du nachprüfen kannst', seoDescription: 'Paperless-ngx in einer vertraulichen VM (AMD SEV-SNP): wer welchen Schlüssel hat, was die Hardware bestätigt, was sie nicht prüft und wo du es selbst prüfst.', card: 'Vertrauen ist gut. Nachprüfen ist besser.' },
+			resilient: { seoTitle: 'Ausfallsicheres Paperless-ngx: Knoten mehrerer Betreiber', seoDescription: 'Kein einzelnes Rechenzentrum: Paperless anywhere startet auf Knoten mehrerer Betreiber und sichert verschlüsselt bei unabhängigen Speicheranbietern.', card: 'Kein einzelnes Rechenzentrum.' },
+			prices: { seoTitle: (price) => `Preise: Paperless-ngx gehostet ab ${price} im Monat`, seoDescription: (price) => `Monatspakete ab ${price}: Stundenpaket oder Dauerbetrieb rund um die Uhr. Verschlüsselte Sicherung in drei Kopien inklusive, alle Preise inkl. USt.`, card: 'Monatspakete, Sicherung inklusive.' },
+			faq: { seoTitle: 'Häufige Fragen und Hilfe – Paperless anywhere', seoDescription: 'Antworten zu Konto und Passkey, Preisen und Gutscheinen, Sicherungen, Ausfällen und zur Sicherheit von Paperless anywhere. Dazu Hilfe und Kontakt.', card: 'Häufige Fragen und Hilfe.' }
+		},
 		cta: { title: 'Bereit?', lead: 'Den Tresor anzulegen dauert eine Minute. Kein Konto, kein Passwort.' },
 		footer: { source: 'Quelltext von Paperless anywhere auf GitHub', sourceShort: 'Quelltext auf GitHub', build: { label: 'Stand dieser Seite:', release: 'Dieses Release bei GitHub, mit seiner IPFS-CID', commit: 'Der Quelltext-Stand dieses Builds bei GitHub', built: 'Wann diese Seite gebaut wurde (UTC)' }, madeWith: 'Gebaut mit', company: 'Le Space UG (haftungsbeschränkt)', pgp: 'OpenPGP-Schlüssel', fingerprint: 'Fingerabdruck', follow: 'Le Space folgen', belege: 'Le Space Belege', imprint: 'Impressum', imprintUrl: 'https://le-space.de/#impressum', privacy: 'Datenschutz', privacyUrl: 'https://credits.le-space.de/datenschutz', built: 'Paperless anywhere rechnet auf vertraulichen Knoten von Aleph Cloud und sichert auf Filecoin.', ngxLink: 'Paperless-ngx auf GitHub', terms: 'AGB', withdrawal: 'Widerrufsbelehrung' }
 	},
@@ -425,7 +441,7 @@ export const texts = {
 		seoTitle: 'Confidential Paperless-ngx hosting – Paperless anywhere',
 		seoDescription: 'Paperless-ngx in a confidential VM: document management for your paperless office, resilient, with encrypted backups. No account, just a passkey.',
 		ogImageAlt: 'Paperless anywhere, Paperless-ngx in confidential VMs, offered by Le Space: Resilient. Confidential. On your schedule.',
-		nav: { how: 'How it works', tee: 'Confidential', nodes: 'Resilient', storage: 'Backups', trust: 'Verify', prices: 'Prices', faq: 'FAQ' },
+		nav: { how: 'How it works', tee: 'Confidential', nodes: 'Resilient', prices: 'Prices', faq: 'FAQ' },
 		tagline: 'Paperless-ngx in confidential VMs · offered by Le Space',
 		disclaimer: DISCLAIMER.en,
 		open: 'Open the app',
@@ -435,14 +451,13 @@ export const texts = {
 			before: 'Paperless anywhere runs',
 			words: ['resilient.', 'confidential.', 'on your schedule.'],
 			full: 'Paperless anywhere runs resilient, confidential and on your schedule.',
-			lead: 'Your paperless office with Paperless-ngx: it reads your scans and PDFs, sorts them and finds any of them in seconds. We run it confidentially and resiliently – around the clock, or only when you need it.'
+			lead: 'Your paperless office with Paperless-ngx, run confidentially and resiliently – around the clock, or only when you need it.'
 		},
 		points: [
-			{ t: 'Resilient', d: 'No single data centre: it computes on nodes of several operators and backs up to several independent storage providers. If a node fails, you start on another.' },
-			{ t: 'Confidential and checkable', d: 'The VM’s memory and disk are encrypted; the node’s operator cannot read them. What the processor confirms you need not take from us: you can check it. What it does not check is listed beside it, under “Verify”.' },
-			{ t: 'Around the clock or pay as you use', d: 'A monthly package that fits how you work: always on, around the clock, or a package of hours to start, work and stop.' }
+			{ t: 'Resilient', d: 'No single data centre: if a node fails, you start on another.' },
+			{ t: 'Confidential and checkable', d: 'The VM’s memory and disk are encrypted; the node’s operator cannot read them. What the processor confirms you can check yourself.' },
+			{ t: 'Around the clock or pay as you use', d: 'A monthly package: always on, around the clock, or hours to start, work and stop.' }
 		],
-		trustHint: 'Don’t trust, verify: who holds which key, what the hardware confirms and what it does not',
 		ngx: {
 			title: 'What is Paperless-ngx?',
 			lead: 'Paperless-ngx is free document management: it turns paper, PDFs and photos into a searchable archive. An open source project with more than 48,000 stars on GitHub, developed by an open community.',
@@ -662,13 +677,14 @@ export const texts = {
 		},
 		faq: {
 			title: 'Frequently asked questions',
+			groups: { basics: 'Basics', prices: 'Prices, packages, vouchers', backups: 'Backups and outages', security: 'Security' },
 			items: [
-				{ q: 'Is Paperless anywhere part of the Paperless-ngx project?', a: DISCLAIMER.en },
-				{ q: 'What is Paperless-ngx?', a: 'Paperless-ngx is the open source software that runs in your VM: it takes in documents, recognises their text and makes them searchable. With Paperless anywhere it runs in a confidential VM of your own, around the clock or on demand, and is backed up.' },
-				{ q: 'Does everyone get the same software?', a: 'Yes, the system is the same for everyone – but encrypted for each instance on its own. Your Paperless always runs on your own image: an attested builder seals the system with a passphrase from your vault that Le Space does not know. With a package or a voucher, the build is included; a Paperless that still runs on the public image gets its own at its next start. For simply trying it out there is the public image: it starts empty, without backups and without a fixed address. The documentation says how image and builder can be checked.' },
-				{ q: 'Do I need an account?', a: 'Not for the vault. A passkey on your device opens it; the 24 words are the way back in if the device is missing. Le Space can neither open nor recover the vault. When you buy a package, the payment service Stripe asks for an e-mail address, for the receipt and the subscription.' },
+				{ id: 'ngx-project', group: 'basics', q: 'Is Paperless anywhere part of the Paperless-ngx project?', a: DISCLAIMER.en },
+				{ id: 'what-is-ngx', group: 'basics', q: 'What is Paperless-ngx?', a: 'Paperless-ngx is the open source software that runs in your VM: it takes in documents, recognises their text and makes them searchable. With Paperless anywhere it runs in a confidential VM of your own, around the clock or on demand, and is backed up.' },
+				{ id: 'same-software', group: 'basics', q: 'Does everyone get the same software?', a: 'Yes, the system is the same for everyone – but encrypted for each instance on its own. Your Paperless always runs on your own image: an attested builder seals the system with a passphrase from your vault that Le Space does not know. With a package or a voucher, the build is included; a Paperless that still runs on the public image gets its own at its next start. For simply trying it out there is the public image: it starts empty, without backups and without a fixed address. The documentation says how image and builder can be checked.' },
+				{ id: 'account', group: 'basics', q: 'Do I need an account?', a: 'Not for the vault. A passkey on your device opens it; the 24 words are the way back in if the device is missing. Le Space can neither open nor recover the vault. When you buy a package, the payment service Stripe asks for an e-mail address, for the receipt and the subscription.' },
 				{
-					q: 'Can I pay the providers myself?',
+					id: 'pay-providers', group: 'prices', q: 'Can I pay the providers myself?',
 					a: 'Yes. Instead of a package you then pay the providers directly from your own wallet. The VM on Aleph and the backups on Filecoin belong to your wallet’s address in that case.',
 					tips: [
 						'What you need: a wallet (MetaMask, for example), Aleph credits for the VM, and USDFC and a little FIL for the backups.',
@@ -678,7 +694,7 @@ export const texts = {
 					after: 'You set this up in the app, under “Setup”.'
 				},
 				{
-					q: 'What if the relay is down or blocked?',
+					id: 'relay', group: 'backups', q: 'What if the relay is down or blocked?',
 					a: 'At every start the app looks up Le Space’s running relays and tries them in turn; if one fails, it takes the next. If none can be reached right now, one of your own helps. This changes nothing about security: the checking happens in your browser, and a relay sees encrypted data only, whether it is Le Space’s, yours or someone else’s. All that matters is that the connection comes about.',
 					tips: [
 						'Anyone can start a relay of their own with the open project relay-button: an orbitdb-relay that offers the attestation path at /attest.',
@@ -691,7 +707,7 @@ export const texts = {
 					]
 				},
 				{
-					q: 'What happens when a storage provider fails?',
+					id: 'provider-fails', group: 'backups', q: 'What happens when a storage provider fails?',
 					a: 'Your backup is kept in several copies at different providers, at independent operators where possible. If one fails, the others deliver.',
 					tips: [
 						'At the top of the app, two lights show whether the copies of your newest backup answer and whether they are at different operators. The app asks the providers itself, every five minutes while the page is open.',
@@ -701,12 +717,12 @@ export const texts = {
 					more: { text: 'How the providers prove they still hold your backup', href: 'https://github.com/Le-Space/paperless-anywhere/blob/main/docs/backup-proofs.md' }
 				},
 				{
-					q: 'Does the app notice beforehand that a provider cannot be reached?',
+					id: 'provider-check', group: 'backups', q: 'Does the app notice beforehand that a provider cannot be reached?',
 					a: 'In part. The app asks the providers of your newest backup itself, regularly, and shows the result as a light at the top. Before a start with a restore and before “Back up and stop” it asks once more; if none answers, it stops and tells you. The automatic backups every two hours go to the configured providers; the app does not yet suggest a replacement for a failed provider on its own.',
 					after: 'The lights show only whether a provider answers. Whether it still holds your data, it proves on the chain; the app shows that under “What the chain says”.'
 				},
 				{
-					q: 'Do I pay for failed providers, or for more and more copies?',
+					id: 'provider-costs', group: 'prices', q: 'Do I pay for failed providers, or for more and more copies?',
 					a: 'With a package you don’t: the backup is included in the package, at a fixed price. What the providers get for it is set by the Filecoin Warm Storage contract on the chain, and it is the same when you pay them from your own wallet:',
 					tips: [
 						'Only proving periods in which the provider proved it still holds the data are paid. A failed provider earns nothing for that time.',
@@ -718,7 +734,7 @@ export const texts = {
 					more: { text: 'Proofs, deadlines and payment in detail', href: 'https://github.com/Le-Space/paperless-anywhere/blob/main/docs/backup-proofs.md' }
 				},
 				{
-					q: 'How safe is my own device in this?',
+					id: 'own-device', group: 'security', q: 'How safe is my own device in this?',
 					a: 'Your documents are encrypted in the VM and in the backups, and the keys to them come into being only with you, when you open the vault. The limit is the browser on your device, as with every web app and every password manager in a browser: what lies open there can be read by a browser extension with access to the page, or by malware. It cannot get at the passkey itself, and without your approval by fingerprint or PIN the passkey opens nothing. A little care puts you on the safe side:',
 					tips: [
 						'Use a browser profile of its own, without extensions, for Paperless anywhere, and install the app there.',
@@ -728,9 +744,9 @@ export const texts = {
 					],
 					more: { text: 'The details are in the security model.', href: 'https://github.com/Le-Space/paperless-anywhere/blob/main/docs/security-model.md#your-own-device' }
 				},
-				{ q: 'What does it cost while Paperless anywhere is not running?', a: 'Only a running instance uses hours. Your monthly package runs on, though, and is billed every month until you cancel. The backup is included in the package and runs on with it. After the end of the paid period no new backups are made; the existing ones stay retrievable for at least 30 more days.' },
+				{ id: 'cost-idle', group: 'prices', q: 'What does it cost while Paperless anywhere is not running?', a: 'Only a running instance uses hours. Your monthly package runs on, though, and is billed every month until you cancel. The backup is included in the package and runs on with it. After the end of the paid period no new backups are made; the existing ones stay retrievable for at least 30 more days.' },
 				{
-					q: 'What happens when my voucher or package ends?',
+					id: 'package-ends', group: 'prices', q: 'What happens when my voucher or package ends?',
 					a: 'A monthly package renews every month until you cancel it. A voucher ends after its term or when its hours are used up. Three days before an end that is not renewed, the app shows a warning with the exact time, and more clearly on the last day. If a paid package ends, we also write to you three days and one day before, where possible to the address you gave when paying.',
 					tips: [
 						'Before the end: stop Paperless with “Back up and stop”. Then your documents are complete in the backup, and the VM is deleted.',
@@ -745,7 +761,7 @@ export const texts = {
 					]
 				},
 				{
-					q: 'I have a voucher. How do I redeem it?',
+					id: 'voucher', group: 'prices', q: 'I have a voucher. How do I redeem it?',
 					a: 'In the app, without a payment: create your vault and enter the code (PA-…) under “Redeem a voucher”. A voucher gives you a fixed period, usually a few days. What it covers, that is how many days, how many hours and whether the backup is included, is stated on the voucher; the app shows it after you redeem it.',
 					tips: [
 						'The period starts when you redeem it and runs on in calendar days, even while Paperless is not running. It does not renew and does not turn into a subscription; to carry on, take a package.',
@@ -757,7 +773,7 @@ export const texts = {
 					links: [{ text: 'Vouchers in the terms (§ 4a, in German)', href: TERMS_URL }]
 				},
 				{
-					q: 'Can I get at my documents without Le Space?',
+					id: 'without-le-space', group: 'backups', q: 'Can I get at my documents without Le Space?',
 					a: 'Yes, at any time and free of charge. In Paperless-ngx you export your documents with their metadata. And your backups lie with independent storage providers: the app fetches one straight from there, even without a running VM, and decrypts it in your browser, or it gives you a guide to do that on your own computer, with curl and age. The result is a zip with your documents that can be loaded into an empty Paperless-ngx.',
 					tips: [
 						'In the app it is under “Advanced”, where you choose the backup: “Fetch a backup yourself”.',
@@ -797,6 +813,18 @@ export const texts = {
 			},
 			gpl: { title: 'Text of the GPL-3.0', show: 'Show the licence text (English, as published)' },
 			back: 'Back to the start page'
+		},
+		site: {
+			pages: 'Pages', footerPages: 'Pages, footer', menu: 'Menu', onPage: 'On this page', related: 'Related questions', more: 'More', allPrices: 'All prices', start: 'Start', home: 'To the first page', crumb: 'Home',
+			priceFrom: (price) => `From ${price} a month, backup included.`,
+			cardAlt: (line) => `Paperless anywhere, offered by Le Space: ${line}`
+		},
+		pages: {
+			how: { seoTitle: 'How Paperless anywhere works – start Paperless-ngx', seoDescription: 'Four steps to your paperless office: create a vault with a passkey, start, work with Paperless-ngx, back up and shut down. No account, no server of your own.', card: 'Four steps to your paperless office.' },
+			confidential: { h1: 'Confidential and checkable', seoTitle: 'Confidential Paperless-ngx hosting you can verify', seoDescription: 'Paperless-ngx in a confidential VM (AMD SEV-SNP): who holds which key, what the hardware confirms, what it does not check, and where you verify it yourself.', card: 'Don’t trust. Verify.' },
+			resilient: { seoTitle: 'Resilient Paperless-ngx: nodes of several operators', seoDescription: 'No single data centre: Paperless anywhere starts on nodes of several operators and keeps encrypted backups with independent storage providers.', card: 'No single data centre.' },
+			prices: { seoTitle: (price) => `Prices: hosted Paperless-ngx from ${price} a month`, seoDescription: (price) => `Monthly packages from ${price}: a package of hours, or always on around the clock. Encrypted backup in three copies included, all prices incl. VAT.`, card: 'Monthly packages, backup included.' },
+			faq: { seoTitle: 'Questions and help – Paperless anywhere', seoDescription: 'Answers on account and passkey, prices and vouchers, backups, outages and the security of Paperless anywhere. Plus help and how to reach us.', card: 'Questions and help.' }
 		},
 		cta: { title: 'Ready?', lead: 'Creating a vault takes a minute. No account, no password.' },
 		footer: { source: 'Paperless anywhere’s source code on GitHub', sourceShort: 'Source code on GitHub', build: { label: 'This page’s build:', release: 'This release on GitHub, with its IPFS CID', commit: 'The source commit of this build on GitHub', built: 'When this page was built (UTC)' }, madeWith: 'Made with', company: 'Le Space UG (haftungsbeschränkt)', pgp: 'OpenPGP key', fingerprint: 'Fingerprint', follow: 'Follow Le Space', belege: 'Le Space Belege', imprint: 'Imprint', imprintUrl: 'https://le-space.de/#imprint', privacy: 'Privacy', privacyUrl: 'https://credits.le-space.de/datenschutz', built: 'Paperless anywhere computes on confidential nodes of Aleph Cloud and backs up to Filecoin.', ngxLink: 'Paperless-ngx on GitHub', terms: 'Terms', withdrawal: 'Withdrawal' }

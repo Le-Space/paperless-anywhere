@@ -1,0 +1,51 @@
+/* What the site's pages share: the frame, the type and the cards. Everything is
+   below .site, the element every page of the site is wrapped in (Site.svelte),
+   so nothing reaches the app when someone goes on to it. */
+.site main { max-width: 1040px; margin: 0 auto; padding: 0 var(--gutter); }
+.site section { padding: 3rem 0 0.5rem; scroll-margin-top: 1rem; }
+.site h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 1.25rem; max-width: 22ch; }
+.site h2 { font-size: 1.75rem; margin: 0 0 0.75rem; }
+.site .lead { font-size: 1.1rem; color: var(--text-2); max-width: 46rem; }
+.site .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin: 2rem 0; }
+.site .cta { display: inline-block; padding: 0.85rem 1.5rem; border-radius: 999px; background: var(--cta-bg); color: var(--cta-text); font-weight: 600; text-decoration: none; }
+.site .cta:hover { filter: brightness(1.08); }
+.site .hint { color: var(--text-2); font-size: 0.9rem; }
+.site .more { margin: 0.9rem 0 0; font-size: 0.95rem; }
+.site .legal, .site .depends { color: var(--text-2); font-size: 0.9rem; }
+.site .disclaimer { color: var(--text-2); font-size: 0.8rem; max-width: 46rem; margin: 0.75rem 0 0; }
+
+.site .points, .site .cards, .site .steps, .site .plans { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.site .points li, .site .cards li, .site .steps li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow); }
+/* Right below the page's heading a card's title is an h2, in a section an h3: the same size. */
+.site .points h2, .site .steps h2, .site .cards h3, .site .steps h3 { font-size: 1rem; font-weight: 600; margin: 0 0 0.4rem; }
+.site .points p, .site .cards p, .site .steps p { margin: 0; color: var(--text-2); font-size: 0.95rem; }
+.site .n { color: var(--accent-text); font-weight: 500; display: block; margin-bottom: 0.5rem; }
+
+.site .plans li { display: flex; flex-direction: column; gap: 0.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; }
+.site .plans li.first { border: 2px solid var(--accent); }
+.site .plans .incl { margin-top: 0.4rem; font-size: 0.9rem; color: var(--text-2); }
+.site .hours { font-weight: 600; }
+.site .price { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.03em; }
+.site .per { color: var(--text-2); font-size: 0.9rem; }
+
+.site .faq { display: grid; gap: 0.6rem; max-width: 46rem; }
+.site .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1.1rem; scroll-margin-top: 1rem; }
+.site .faq summary { font-weight: 600; cursor: pointer; }
+.site .faq p { margin: 0.6rem 0 0; color: var(--text-2); }
+.site .faq ul { margin: 0.5rem 0 0; padding-left: 1.2rem; color: var(--text-2); }
+.site .faq li { margin: 0.25rem 0; }
+.site .faq .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+
+/* A list of questions that lead to their answers on the FAQ page. */
+.site .qlist { list-style: none; padding: 0; margin: 0; max-width: 46rem; border-top: 1px solid var(--line); }
+.site .qlist li { border-bottom: 1px solid var(--line); }
+.site .qlist a { display: block; padding: 0.8rem 0; color: var(--text); text-decoration: none; font-weight: 500; }
+.site .qlist a::after { content: ' →'; color: var(--text-2); }
+.site .qlist a:hover { color: var(--accent-2-text); }
+
+/* A sub-page: its heading is smaller than the first page's. */
+.site .sub h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); max-width: 26ch; margin-bottom: 0.75rem; }
+.site .sub section:first-child { padding-top: 2.5rem; }
+
+/* Running text on a sub-page keeps a readable line. */
+.site .sub section > p { max-width: 46rem; }
