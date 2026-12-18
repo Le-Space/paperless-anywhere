@@ -50,7 +50,7 @@ test('the first page says it in one sentence, leads to the app at /app/ and to f
 	await expect(nav.locator('[aria-current]')).toHaveCount(0);
 	await expect(page.getByTestId('footer-pages').getByRole('link')).toHaveText(['So geht’s', 'Vertraulich', 'Ausfallsicher', 'Preise', 'FAQ']);
 	// The footer says what a visitor gets before it names the providers.
-	await expect(page.locator('footer .built').first()).toHaveText('Deine Dokumente bleiben verschlüsselt, auch während sie verarbeitet werden. Dafür rechnet Paperless anywhere auf Confidential-Knoten von Aleph Cloud und sichert auf Filecoin.');
+	await expect(page.locator('footer .built').first()).toHaveText('Deine Dokumente bleiben verschlüsselt, auch während sie verarbeitet werden. Dafür rechnet Paperless anywhere auf Confidential Nodes von Aleph Cloud und sichert auf Filecoin.');
 
 	await expect(page.getByTestId('footer-terms')).toHaveAttribute('href', 'https://credits.le-space.de/agb');
 	await expect(page.getByTestId('footer-withdrawal')).toHaveText('Widerrufsbelehrung');

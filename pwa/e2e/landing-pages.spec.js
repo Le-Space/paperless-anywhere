@@ -53,7 +53,7 @@ test('"Ausfallsicher" shows the nodes with live numbers, without claiming more t
 	await page.goto('/ausfallsicher/');
 	await expect(page.locator('#nodes')).toContainText('2 TEE-Knoten, 1 davon mit Platz');
 	await expect(page.locator('#nodes h1')).toHaveText('Ausfallsicher: kein einzelnes Rechenzentrum');
-	await expect(page.getByTestId('nodes-resilience')).toHaveText(/^2 Confidential-Knoten von 1 Betreiber/);
+	await expect(page.getByTestId('nodes-resilience')).toHaveText(/^2 Confidential Nodes von 1 Betreiber/);
 	await expect(page.getByTestId('nodes-depends')).toContainText('Was noch an Le Space hängt');
 	await expect(page.locator('#storage h2')).toHaveText('Sicherungen, wo du willst');
 	await expect(page.getByTestId('related-questions').getByRole('link')).toHaveCount(4);
