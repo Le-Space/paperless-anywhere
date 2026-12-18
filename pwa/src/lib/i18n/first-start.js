@@ -29,7 +29,7 @@ export const first = {
 		measured: 'Hardware-Prüfung bestanden',
 		sub: {
 			ask: 'Build-Dienst angefordert (V-PROGRAM, von deiner App signiert)',
-			boot: 'Ein Confidential-Knoten startet die VM des Build-Dienstes',
+			boot: 'Ein Confidential Node startet die VM des Build-Dienstes',
 			answer: 'Der Build-Dienst meldet sich',
 			relay: 'Verbindung über den Relay steht (er sieht nur Verschlüsseltes)',
 			report: 'Bericht des AMD-Prozessors empfangen, Zertifikatskette von AMD geprüft',
@@ -54,7 +54,7 @@ export const first = {
 		retryNote: 'Die Verbindung ist abgerissen – kein Problem: Dein Image ist schon da, nur das Hochladen läuft noch einmal.',
 		rate: (/** @type {string} */ r) => `${r} MiB/s`,
 		flowTitle: 'Was gerade wohin fließt',
-		nodes: { browser: 'Dein Browser', relay: 'Relay', node: 'Confidential-Knoten', aleph: 'Aleph-Speicher', filecoin: 'Filecoin' },
+		nodes: { browser: 'Dein Browser', relay: 'Relay', node: 'Confidential Node', aleph: 'Aleph-Speicher', filecoin: 'Filecoin' },
 		flow: { program: 'Auftrag für den Build-Dienst', report: 'Bericht des Prozessors', passphrase: 'Passphrase, verschlüsselt', pieces: 'Stücke deines versiegelten Images', image: 'Dein versiegeltes Image', instance: 'Auftrag für deine VM', vmReport: 'Bericht des Prozessors deiner VM', backup: 'Deine Sicherung', unlockKey: 'Schlüssel zum Entsperren' },
 		marks: {
 			measuring: 'misst…', measured: 'gemessen', attested: 'Bericht geprüft', mismatch: 'stimmt nicht',

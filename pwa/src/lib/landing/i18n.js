@@ -148,8 +148,8 @@ export const texts = {
 		},
 		nodes: {
 			title: 'Ausfallsicher: kein einzelnes Rechenzentrum',
-			lead: 'Dein Paperless anywhere hängt an keinem bestimmten Rechner: Es kann auf jedem dieser Confidential-Knoten starten. Fällt einer aus, startest du auf einem anderen und spielst deine Sicherung ein. Die Liste ist live.',
-			resilience: (n, o, c) => `${n} Confidential-Knoten von ${o} ${o === 1 ? 'Betreiber' : 'Betreibern'}${c ? ` in ${c} ${c === 1 ? 'Land' : 'Ländern'}` : ''}`,
+			lead: 'Dein Paperless anywhere hängt an keinem bestimmten Rechner: Es kann auf jedem dieser Confidential Nodes starten. Fällt einer aus, startest du auf einem anderen und spielst deine Sicherung ein. Die Liste ist live.',
+			resilience: (n, o, c) => `${n} ${n === 1 ? 'Confidential Node' : 'Confidential Nodes'} von ${o} ${o === 1 ? 'Betreiber' : 'Betreibern'}${c ? ` in ${c} ${c === 1 ? 'Land' : 'Ländern'}` : ''}`,
 			storageNote: 'Die Sicherungen liegen dazu bei mehreren unabhängigen Speicheranbietern, in den Ländern, die du wählst.',
 			dependsNote: 'Was noch an Le Space hängt: Guthaben und Abrechnung, der Relay, über den die App den Nachweis der VM prüft, der Build-Dienst für das eigene Image (derzeit auf einem Knoten) und die Auslieferung der App.',
 			loading: 'Knotenliste wird geladen …',
@@ -433,7 +433,7 @@ export const texts = {
 			faq: { seoTitle: 'Häufige Fragen und Hilfe – Paperless anywhere', seoDescription: 'Antworten zu Konto und Passkey, Preisen und Gutscheinen, Sicherungen, Ausfällen und zur Sicherheit von Paperless anywhere. Dazu Hilfe und Kontakt.', card: 'Häufige Fragen und Hilfe.' }
 		},
 		cta: { title: 'Bereit?', lead: 'Den Tresor anzulegen dauert eine Minute. Kein Konto, kein Passwort.' },
-		footer: { source: 'Quelltext von Paperless anywhere auf GitHub', sourceShort: 'Quelltext auf GitHub', build: { label: 'Stand dieser Seite:', release: 'Dieses Release bei GitHub, mit seiner IPFS-CID', commit: 'Der Quelltext-Stand dieses Builds bei GitHub', built: 'Wann diese Seite gebaut wurde (UTC)' }, madeWith: 'Gebaut mit', company: 'Le Space UG (haftungsbeschränkt)', pgp: 'OpenPGP-Schlüssel', fingerprint: 'Fingerabdruck', follow: 'Le Space folgen', belege: 'Le Space Belege', imprint: 'Impressum', imprintUrl: 'https://le-space.de/#impressum', privacy: 'Datenschutz', privacyUrl: 'https://credits.le-space.de/datenschutz', built: 'Deine Dokumente bleiben verschlüsselt, auch während sie verarbeitet werden. Dafür rechnet Paperless anywhere auf Confidential-Knoten von Aleph Cloud und sichert auf Filecoin.', ngxLink: 'Paperless-ngx auf GitHub', terms: 'AGB', withdrawal: 'Widerrufsbelehrung' }
+		footer: { source: 'Quelltext von Paperless anywhere auf GitHub', sourceShort: 'Quelltext auf GitHub', build: { label: 'Stand dieser Seite:', release: 'Dieses Release bei GitHub, mit seiner IPFS-CID', commit: 'Der Quelltext-Stand dieses Builds bei GitHub', built: 'Wann diese Seite gebaut wurde (UTC)' }, madeWith: 'Gebaut mit', company: 'Le Space UG (haftungsbeschränkt)', pgp: 'OpenPGP-Schlüssel', fingerprint: 'Fingerabdruck', follow: 'Le Space folgen', belege: 'Le Space Belege', imprint: 'Impressum', imprintUrl: 'https://le-space.de/#impressum', privacy: 'Datenschutz', privacyUrl: 'https://credits.le-space.de/datenschutz', built: 'Deine Dokumente bleiben verschlüsselt, auch während sie verarbeitet werden. Dafür rechnet Paperless anywhere auf Confidential Nodes von Aleph Cloud und sichert auf Filecoin.', ngxLink: 'Paperless-ngx auf GitHub', terms: 'AGB', withdrawal: 'Widerrufsbelehrung' }
 	},
 	en: {
 		title: 'Paperless anywhere – resilient, confidential, on your schedule',
