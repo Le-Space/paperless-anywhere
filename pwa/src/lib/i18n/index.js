@@ -23,6 +23,7 @@ import { pkg } from './package.js';
 import { buy } from './purchase.js';
 import { ownImage } from './own-image.js';
 import { setup } from './setup.js';
+import { usage } from './usage.js';
 import { v2 } from './v2.js';
 
 /** @typedef {'de' | 'en'} Lang */
@@ -75,6 +76,7 @@ const AREAS = {
 	ownImage,
 	pkg,
 	setup,
+	usage,
 	v2
 };
 export const catalogue = {

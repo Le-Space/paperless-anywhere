@@ -8,6 +8,7 @@
 	import TopUp from '$lib/TopUp.svelte';
 	import Terms from '$lib/Terms.svelte';
 	import HourQuote from '$lib/HourQuote.svelte';
+	import Usage from '$lib/Usage.svelte';
 	import { createPackageCard } from '$lib/package-card.svelte.js';
 	import { planHours, planOf } from '$lib/credits.js';
 	import { purchaseLocked } from '$lib/purchase.js';
@@ -222,6 +223,7 @@
 			{/if}
 			{#if byStripe}<p><button class="link" onclick={portal} disabled={busy} data-testid="purchases-portal">{x.subscriptionInvoices}</button></p>{/if}
 		</details>
+		<Usage {master} {version} since={balance.plan?.periodStart ?? null} />
 		{#if note}<p class="hint" role="status" data-testid="plan-note">{note}</p>{/if}
 		{#if justBought && after}<p class="hint" data-testid="buy-after">{after}</p>{/if}
 		{#if error}<p class="warn" role="alert" data-testid="plan-error">{error}</p>{/if}
