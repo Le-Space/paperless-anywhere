@@ -614,7 +614,10 @@ describe('the cancel page (§ 312k BGB)', () => {
 
 	it('signs the cancel request and reads when it was received and takes effect', async () => {
 		const svc = jsonService(() => [200, { kind: 'ordinary', received_at: '2026-11-11T10:15:00.000Z', effective_at: '2026-12-01T00:00:00.000Z' }]);
-		expect(await cancelSubscription(master, { baseUrl, fetch: svc.fetch })).toEqual({ kind: 'ordinary', receivedAt: '2026-11-11T10:15:00.000Z', effectiveAt: '2026-12-01T00:00:00.000Z' });
+		expect(await cancelSubscription(master, { baseUrl, fetch: svc.fetch })).toEqual({ kind: 'ordinary', receivedAt: '2026-11-11T10:15:00.000Z', effectiveAt: '2026-12-01T00:00:00.000Z', mailed: false });
+		// A newer service says that its confirmation went out by mail.
+		const mailed = jsonService(() => [200, { kind: 'ordinary', received_at: '2026-11-11T10:15:00.000Z', effective_at: null, confirmed_by_mail: true }]);
+		expect((await cancelSubscription(master, { baseUrl, fetch: mailed.fetch })).mailed).toBe(true);
 		expect(svc.seen.last?.method).toBe('POST');
 		expect(svc.seen.last?.body).toEqual({ product: CREDITS_PRODUCT, address: account.address });
 		expect(svc.seen.last?.line.startsWith(`ls-credits/v1\nPOST\n/v1/subscription/cancel\n${CREDITS_PRODUCT}\n${account.address}\n`)).toBe(true);

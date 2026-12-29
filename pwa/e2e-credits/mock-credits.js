@@ -120,7 +120,7 @@ const routes = {
 	'POST /v1/subscription/cancel': () => {
 		if (!state.plan || state.cancelled) return [409, { error: 'no running subscription to cancel', code: 'NO_SUBSCRIPTION' }];
 		state.cancelled = true;
-		return [200, { kind: 'ordinary', received_at: RECEIVED_AT, effective_at: RENEWS_AT }];
+		return [200, { kind: 'ordinary', received_at: RECEIVED_AT, effective_at: RENEWS_AT, confirmed_by_mail: true }];
 	}
 };
 

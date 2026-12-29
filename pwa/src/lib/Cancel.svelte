@@ -16,7 +16,7 @@
 	let busy = $state(false);
 	let error = $state('');
 	let note = $state('');
-	/** @type {{ receivedAt: string, effectiveAt: string | null } | null} */
+	/** @type {{ receivedAt: string, effectiveAt: string | null, mailed: boolean } | null} */
 	let done = $state(null);
 
 	async function cancel() {
@@ -24,7 +24,7 @@
 		error = note = '';
 		try {
 			const r = await cancelSubscription(master);
-			done = { receivedAt: r.receivedAt, effectiveAt: r.effectiveAt ?? endsAt };
+			done = { receivedAt: r.receivedAt, effectiveAt: r.effectiveAt ?? endsAt, mailed: r.mailed };
 			await ondone();
 		} catch (e) {
 			if (e instanceof CancelUnsupportedError) {
@@ -60,6 +60,7 @@
 	</dl>
 	{#if done}
 		<p class="ok" role="status" data-testid="cancel-done">Kündigung eingegangen am {germanDateTime(done.receivedAt)}, wirksam zum {germanDate(done.effectiveAt)}.</p>
+		{#if done.mailed}<p data-testid="cancel-mailed">Die Bestätigung haben wir dir auch per E-Mail geschickt, an die Adresse, die du bei der Zahlung angegeben hast.</p>{/if}
 		<p class="row">
 			<button type="button" class="primary" onclick={save} data-testid="cancel-save">Bestätigung speichern</button>
 			<button type="button" class="link" onclick={onclose}>Schließen</button>

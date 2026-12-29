@@ -98,7 +98,8 @@ test('“Verträge hier kündigen” cancels in the app and keeps a confirmation
 	await expect(page.getByTestId('cancel-done')).toHaveText(/^Kündigung eingegangen am 11\.11\.2026, 11:15 MEZ, wirksam zum 01\.12\.2026\.$/);
 	expect(await received('/v1/subscription/cancel')).toHaveLength(1);
 	// The balance is read again: the plan now says it ends.
-	await expect(page.getByTestId('plan-current')).toContainText('Gekündigt, endet am 01.12.');
+	await expect(page.getByTestId('cancel-mailed')).toContainText('auch per E-Mail geschickt');
+	await expect(page.getByTestId('plan-current')).toContainText(/Gekündigt, endet am 01\.12\.(?!\.)/);
 	await shot(page, 'cancel-after', view);
 
 	const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('cancel-save').click()]);
