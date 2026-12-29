@@ -33,7 +33,7 @@ export const pkg = {
 		low: (/** @type {string} */ hours, /** @type {boolean} */ canBuy) => `Nur noch ${hours} in diesem Monat. Reicht das nicht, nimm ein größeres Paket${canBuy ? ' oder kauf Stunden dazu' : ''}.`,
 		upgrade: (/** @type {number} */ hours, /** @type {boolean} */ always, /** @type {string} */ price) => `${always ? 'Dauerbetrieb' : `${hours} Stunden im Monat`} für ${price}`,
 		yourSubscription: (/** @type {string} */ hours, /** @type {string} */ price) => `Dein Abo: ${hours} für ${price} im Monat, per Karte über Stripe.`,
-		cancelledEnds: (/** @type {string} */ day) => `Gekündigt, endet am ${day}.`,
+		cancelledEnds: (/** @type {string} */ day) => `Gekündigt, endet am ${day.replace(/\.$/, '')}.`,
 		renewsInvoice: (/** @type {string} */ day) => `Es verlängert sich am ${day}; jede Abbuchung mit Rechnung.`,
 		moreThanPackage: 'Mehr übrig als im Paket, weil du Stunden dazugekauft hast.',
 		yourPackage: (/** @type {string} */ hours, /** @type {string} */ price) => `Dein Paket: ${hours} für ${price} im Monat.`,

@@ -808,7 +808,7 @@ const CANCEL_MESSAGES = table((c) => c.cancel);
  * service), and says so when no subscription runs (409 NO_SUBSCRIPTION).
  * @param {Uint8Array} master
  * @param {{ baseUrl?: string, fetch?: typeof fetch }} [options]
- * @returns {Promise<{ kind: 'ordinary', receivedAt: string, effectiveAt: string | null }>}
+ * @returns {Promise<{ kind: 'ordinary', receivedAt: string, effectiveAt: string | null, mailed: boolean }>} `mailed`: the service sent its confirmation by mail (an older one does not say)
  */
 export async function cancelSubscription(master, options) {
 	let r;
@@ -821,7 +821,7 @@ export async function cancelSubscription(master, options) {
 	const at = (/** @type {unknown} */ v) => (typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? v : null);
 	const receivedAt = at(r?.received_at);
 	if (!receivedAt) throw new Error(tr().credits.cancelNotConfirmed);
-	return { kind: 'ordinary', receivedAt, effectiveAt: at(r?.effective_at) };
+	return { kind: 'ordinary', receivedAt, effectiveAt: at(r?.effective_at), mailed: r?.confirmed_by_mail === true };
 }
 
 // The legal wording of cancelling and withdrawing lives in legal-texts.js, German only.
