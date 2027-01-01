@@ -3,9 +3,9 @@
 	import { privateKeyToAccount } from 'viem/accounts';
 	import { alephPrivateKey, fixedHostLabel, statusToken } from '$lib/keys/derive.js';
 	import { loadProfile, updateProfile } from '$lib/profile.js';
-	import { revokeBackupKey } from '$lib/lifecycle.js';
+	import { removeVm } from '$lib/remove-vm.js';
 	import { startingInstance } from '$lib/starting.js';
-	import { crnAddress, eraseOnNode, FIXED_HOST_DOMAIN, forgetInstance, hostname, listVms, nodeState, ownInstance, PAPERLESS_VM, publicAddress, vmStatus } from '$lib/vm.js';
+	import { crnAddress, FIXED_HOST_DOMAIN, hostname, listVms, nodeState, ownInstance, PAPERLESS_VM, publicAddress, vmStatus } from '$lib/vm.js';
 	import { pinsOf } from '@le-space/attest-wasm/instance';
 	import { format, lang, t, tr } from '$lib/i18n/index.js';
 
@@ -64,18 +64,7 @@
 		error = '';
 		notice = '';
 		try {
-			const crnUrl = vm.crnHash ? await crnAddress(vm.crnHash).catch(() => null) : null;
-			if (crnUrl) await eraseOnNode(app, vm.itemHash, crnUrl);
-			await forgetInstance(app, vm.payer, vm.itemHash, 'paperless-anywhere: removed from the VM list');
-			if (isRunning || profile.starting?.instanceHash === vm.itemHash) {
-				// The production VM is gone: its backup key too, unless a trial still uses it.
-				await revokeBackupKey(master, $state.snapshot(profile), vm.itemHash, { onProgress: ({ detail }) => (notice = detail ?? '') });
-				profile = await updateProfile(master, ({ running, starting, ...rest }) => ({
-					...rest,
-					...(running && running.instanceHash !== vm.itemHash ? { running } : {}),
-					...(starting && starting.instanceHash !== vm.itemHash ? { starting } : {})
-				}));
-			}
+			profile = await removeVm({ master, app, profile: $state.snapshot(profile), vm, onnotice: (text) => (notice = text) });
 			vms = (vms ?? []).filter((v) => v.itemHash !== vm.itemHash);
 			onchange();
 		} catch (e) {

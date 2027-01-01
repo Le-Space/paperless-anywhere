@@ -17,6 +17,7 @@ import { first } from './first-start.js';
 import { funds } from './funds.js';
 import { help } from './help.js';
 import { install } from './install.js';
+import { leftVm } from './left-vm.js';
 import { life } from './lifecycle.js';
 import { net } from './net.js';
 import { pkg } from './package.js';
@@ -71,6 +72,7 @@ const AREAS = {
 	funds,
 	help,
 	install,
+	leftVm,
 	life,
 	net,
 	ownImage,

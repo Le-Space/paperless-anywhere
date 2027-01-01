@@ -12,6 +12,7 @@
 	import BackupLine from '$lib/BackupLine.svelte';
 	import Cancel from '$lib/Cancel.svelte';
 	import HourQuote from '$lib/HourQuote.svelte';
+	import LeftVm from '$lib/LeftVm.svelte';
 	import RefreshBalances from '$lib/RefreshBalances.svelte';
 	import StripeCheckout from '$lib/StripeCheckout.svelte';
 	import Terms from '$lib/Terms.svelte';
@@ -71,6 +72,7 @@
 				{#if pays !== 'app' && pays !== 'wallet' && k.hoursLeft != null && k.current && k.hoursLeft <= k.current.hours}
 					<div class="meter" role="meter" aria-valuemin="0" aria-valuemax={k.current.hours} aria-valuenow={k.hoursLeft} aria-label={x.meter}><span style="width: {(k.share ?? 1) * 100}%"></span></div>
 				{/if}
+				<LeftVm {master} {version} plan={balance.plan} {pays} confirm={(question, yes) => confirm({ title: $t.v2.confirmTitle, text: question, yes, no: $t.v2.confirmNo })} onchange={() => { k.read(); onprofile(); }} />
 				{#if k.ending && k.endsAt != null}
 					<div class="alert" role="alert" data-testid="plan-ending"><p><strong>{x.ending[k.ending](format.dateTime(k.endsAt, undefined, $lang))}</strong> {x.ending.what}</p></div>
 				{/if}

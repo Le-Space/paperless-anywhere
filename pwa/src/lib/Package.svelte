@@ -8,6 +8,7 @@
 	import TopUp from '$lib/TopUp.svelte';
 	import Terms from '$lib/Terms.svelte';
 	import HourQuote from '$lib/HourQuote.svelte';
+	import LeftVm from '$lib/LeftVm.svelte';
 	import Usage from '$lib/Usage.svelte';
 	import { createPackageCard } from '$lib/package-card.svelte.js';
 	import { planHours, planOf } from '$lib/credits.js';
@@ -97,6 +98,7 @@
 					<span style="width: {(share ?? 1) * 100}%"></span>
 				</div>
 			{/if}
+			<LeftVm {master} {version} plan={balance.plan} {pays} onchange={() => { read(); onprofile(); }} />
 			{#if ending && endsAt != null}
 				<div class="low" role="alert" data-testid="plan-ending">
 					<p><strong>{x.ending[ending](format.dateTime(endsAt, undefined, $lang))}</strong> {x.ending.what}</p>

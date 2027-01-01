@@ -77,7 +77,9 @@ export async function creditsBalance(master, { baseUrl = CREDITS_URL, fetch: fet
 					// A Stripe subscription, a voucher's period (le-space-credits#73), or a plan paid from the balance.
 					billing: p.billing === 'stripe' ? 'stripe' : p.billing === 'voucher' ? 'voucher' : 'credits',
 					renewsAt: p.renews_at ?? null,
-					cancelAtPeriodEnd: Boolean(p.cancel_at_period_end)
+					cancelAtPeriodEnd: Boolean(p.cancel_at_period_end),
+					// The period's hours wait because of a VM nobody deleted (left-vm.js); an older service never says so.
+					heldGrant: p.held_grant ? { since: p.held_grant.since ?? null, vms: Number(p.held_grant.vms ?? 1) } : null
 				}
 			: null,
 		terms: termsOf(body?.terms),
@@ -798,6 +800,18 @@ export async function subscriptionPortal(master, options) {
 
 /** An older service has no cancel route (404): cancel in Stripe's portal instead. */
 export class CancelUnsupportedError extends Error {}
+
+/**
+ * Ask the service to look again at hours it held back because of a VM nobody
+ * deleted (#450): after the VM is gone, or with `anyway` while it stays.
+ * @param {Uint8Array} master
+ * @param {{ anyway?: boolean, baseUrl?: string, fetch?: typeof fetch }} [options]
+ * @returns {Promise<{ held: boolean }>} whether they still wait
+ */
+export async function releaseHeldGrant(master, { anyway = false, ...options } = {}) {
+	const r = await send(master, 'POST', '/v1/vm/grant', { anyway }, options);
+	return { held: Boolean(r?.held) };
+}
 
 const CANCEL_MESSAGES = table((c) => c.cancel);
 
