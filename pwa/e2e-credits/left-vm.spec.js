@@ -1,4 +1,4 @@
-// A VM nobody deleted (#450): the notice before the package renews, and the
+// A VM nobody deleted (#450, #451): the notice after a day, before the package renews, and the
 // hours Le Space Credits hold back because of it, with made-up VMs in place
 // of Aleph. Set SHOTS=<dir> to keep screenshots.
 import { join } from 'node:path';
@@ -70,7 +70,9 @@ test('the new hours wait: credited with the VM kept, only after a yes', async ({
 	expect(await granted()).toHaveLength(0);
 	page.once('dialog', (d) => d.accept());
 	await page.getByTestId('left-vm-anyway').click();
-	await expect(page.getByTestId('left-vm')).toHaveCount(0);
+	// Credited; the VM stays, and the card goes on saying that it has been there for more than a day.
+	await expect(page.getByTestId('left-vm')).toHaveAttribute('data-state', 'long');
+	await expect(page.getByTestId('left-vm-anyway')).toHaveCount(0);
 	expect((await granted()).map((r) => r.body.anyway)).toEqual([true]);
 	expect(forgets).toHaveLength(0);
 });
@@ -84,9 +86,26 @@ test('two days before the renewal the app names a VM older than a day', async ({
 	if (process.env.SHOTS) await notice.screenshot({ path: join(process.env.SHOTS, 'left-vm-soon.png') });
 });
 
-test('a VM started today, or a renewal far off: no notice', async ({ page }) => {
+test('a VM started today: no notice', async ({ page }) => {
 	await openApp(page, { held: false, now: '2026-11-29T12:00:00Z', created: '2026-11-29T08:00:00Z' });
 	await expect(page.getByTestId('plan-current')).toBeVisible();
 	await expect(page.getByTestId('vm-row')).toHaveCount(1);
 	await expect(page.getByTestId('left-vm')).toHaveCount(0);
+});
+
+test('a VM older than a day, far from a renewal: said plainly, and the mail can be switched off', async ({ page }) => {
+	await openApp(page, { held: false, now: '2026-11-15T12:00:00Z', created: '2026-11-13T08:00:00Z' });
+	const notice = page.getByTestId('left-vm');
+	await expect(notice).toContainText('Deine VM besteht seit mehr als einem Tag');
+	await expect(notice.getByTestId('left-vm-remove')).toHaveText('VM löschen');
+	const box = page.getByTestId('long-run-mail-box');
+	await expect(box).toBeChecked();
+	if (process.env.SHOTS) await page.getByTestId('package').screenshot({ path: join(process.env.SHOTS, 'long-run.png') });
+	await box.uncheck();
+	await expect(box).toBeEnabled();
+	await expect(box).not.toBeChecked();
+	const sent = (await (await fetch(`${MOCK}/__requests`)).json()).filter((/** @type {any} */ r) => r.path === '/v1/vm/notice');
+	expect(sent.map((/** @type {any} */ r) => r.body.on)).toEqual([false]);
+	await page.getByTestId('package-refresh').click();
+	await expect(box).not.toBeChecked();
 });

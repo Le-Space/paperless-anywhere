@@ -13,6 +13,7 @@
 	import Cancel from '$lib/Cancel.svelte';
 	import HourQuote from '$lib/HourQuote.svelte';
 	import LeftVm from '$lib/LeftVm.svelte';
+	import LongRunMail from '$lib/LongRunMail.svelte';
 	import RefreshBalances from '$lib/RefreshBalances.svelte';
 	import StripeCheckout from '$lib/StripeCheckout.svelte';
 	import Terms from '$lib/Terms.svelte';
@@ -101,6 +102,7 @@
 					<!-- The cancel button (§ 312k BGB): always in sight, no fold, no portal. -->
 					<p class="row"><button class="small" onclick={() => balance?.plan && (k.cancelling = { plan: balance.plan, current: k.current })} disabled={k.busy} data-testid="plan-cancel">{x.legal.cancel}</button></p>
 				{/if}
+				<LongRunMail {master} on={balance.plan.longRunMail ?? null} />
 			{:else}
 				<h2 class="big" data-testid="plan-none">{x.none}</h2>
 				<p class="hint" data-testid="plan-none-hint">{x.noneHint}</p>

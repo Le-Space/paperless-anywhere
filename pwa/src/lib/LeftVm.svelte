@@ -1,6 +1,7 @@
 <script>
-	// A VM nobody deleted (left-vm.js, #450): said before the package renews,
-	// and when Le Space Credits hold the new hours back because of it.
+	// A VM nobody deleted (left-vm.js, #450, #451): said when it has been there
+	// for more than a day, before the package renews, and when Le Space Credits
+	// hold the new hours back because of it.
 	import { privateKeyToAccount } from 'viem/accounts';
 	import { releaseHeldGrant } from '$lib/credits.js';
 	import { alephPrivateKey } from '$lib/keys/derive.js';
@@ -26,14 +27,14 @@
 	let busy = $state(false);
 	let error = $state('');
 
-	async function load(/** @type {'held' | 'soon'} */ state) {
+	async function load(/** @type {'held' | 'soon' | 'long'} */ state) {
 		try {
 			const [p, list] = await Promise.all([loadProfile(master), listVms(app.address)]);
 			profile = p;
 			vms = leftVms(list, state, { owner: p.vmOwner ?? null });
 			error = '';
 		} catch {
-			// Before a renewal the notice is only a hint: nothing to alarm about.
+			// Except for hours that wait, the notice is only a hint: nothing to alarm about.
 			vms = null;
 			error = state === 'held' ? tr().leftVm.unreadable : '';
 		}
@@ -75,13 +76,13 @@
 	const when = (/** @type {number} */ ms) => format.dateTime(ms, { dateStyle: 'short', timeStyle: 'short' }, $lang);
 	const day = (/** @type {string} */ iso) => format.date(iso, { day: '2-digit', month: '2-digit' }, $lang);
 	// A VM in use is stopped with a backup, not deleted; on an empty account it no longer runs.
-	const inUse = (/** @type {{ itemHash: string }} */ vm) => shows === 'soon' && profile.running?.instanceHash === vm.itemHash;
+	const inUse = (/** @type {{ itemHash: string }} */ vm) => shows !== 'held' && profile.running?.instanceHash === vm.itemHash;
 </script>
 
-{#if shows === 'held' || (shows === 'soon' && vms?.length)}
+{#if shows === 'held' || (shows && vms?.length)}
 	<div class="left" role={shows === 'held' ? 'alert' : 'status'} data-testid="left-vm" data-state={shows}>
-		<p><strong>{shows === 'held' ? x.heldTitle : x.soonTitle(day(plan.renewsAt ?? plan.periodEnd))}</strong></p>
-		<p>{shows === 'soon' ? x.soon : vms && !vms.length ? x.heldGone : x.held}</p>
+		<p><strong>{shows === 'held' ? x.heldTitle : shows === 'soon' ? x.soonTitle(day(plan.renewsAt ?? plan.periodEnd)) : x.longTitle}</strong></p>
+		<p>{shows === 'soon' ? x.soon : shows === 'long' ? x.long : vms && !vms.length ? x.heldGone : x.held}</p>
 		{#if vms?.length}
 			<ul>
 				{#each vms as vm (vm.itemHash)}
