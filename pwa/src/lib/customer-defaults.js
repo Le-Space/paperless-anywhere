@@ -24,9 +24,8 @@ import { loadProfile, updateProfile } from './profile.js';
 /**
  * Where a customer's backups go: three copies, one per operator (operators.js)
  * and none blocked (blocked-providers.js), in Europe (EU/EEA, GB, CH), EU
- * first (pickProviders). With 36 and 37 (FIDL) blocked, the EU has one
- * operator left (43 ProbeLab, 2026-11-16), so the others are in GB (ezpdpz,
- * Brown Storage) as things stand. Where fewer operators are there, fewer
+ * first (pickProviders). As of 2027-01-01 the EU has two operators (FIDL and
+ * ProbeLab), so the third copy is in GB. Where fewer operators are there, fewer
  * copies, never two at one operator; the form and the lights say so.
  * The start resolves the region to named providers (placedConfig).
  */

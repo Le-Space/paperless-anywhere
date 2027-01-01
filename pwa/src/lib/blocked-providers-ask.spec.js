@@ -1,7 +1,7 @@
 // The providers Le Space blocked (36 and 37 on mainnet) still hold data sets
 // on the chain until those end. Their copies stay listed, but the browser
 // does not ask them for a piece's first bytes.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PREFIX_BYTES, markSnapshots } from './snapshots.js';
 import { askedBase, backupsFromPieces, groupPieces } from './backups.js';
 
@@ -16,6 +16,12 @@ const asking = () => {
 	const fetchFn = async (url) => (asked.push(url), new Response(prefix, { status: 206 }));
 	return { asked, fetchFn };
 };
+
+// The app's own list may be empty: here 36 and 37 are blocked on mainnet.
+vi.mock('./blocked-providers.js', () => {
+	const blockedReason = (/** @type {string} */ network, /** @type {number} */ id) => (network === 'mainnet' && [36, 37].includes(Number(id)) ? 'fidl' : null);
+	return { blockedReason, blockedAmong: (/** @type {string} */ network, /** @type {number[]} */ ids) => ids.filter((id) => blockedReason(network, id)) };
+});
 
 describe('blocked providers are not asked for pieces', () => {
 	it('on mainnet, 36 and 37 are skipped; the piece is read from the provider that is not blocked', async () => {

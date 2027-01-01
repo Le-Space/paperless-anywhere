@@ -1,11 +1,17 @@
 // Fewer old backups (2026-11-18): the retention default, backups only at
 // blocked providers, copies that run out, and removing the VM's plan with the
 // wallet. Made-up pieces, ids and URLs.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_RETENTION, backupsFromPieces, endingCopies, removalBatches, retentionFor, withoutBlocked } from './backups.js';
 import { removeWithWallet } from './permissions.js';
 import { keptDe, keptEn } from './i18n/backup.js';
 import { BACKUP_TEXTS } from './backup-overview.js';
+
+// The app's own list may be empty: here 36 and 37 are blocked on mainnet.
+vi.mock('./blocked-providers.js', () => {
+	const blockedReason = (/** @type {string} */ network, /** @type {number} */ id) => (network === 'mainnet' && [36, 37].includes(Number(id)) ? 'fidl' : null);
+	return { blockedReason, blockedAmong: (/** @type {string} */ network, /** @type {number[]} */ ids) => ids.filter((id) => blockedReason(network, id)) };
+});
 
 const DAY = 24 * 3600 * 1000;
 const cid = (s) => `bafkzcib${s.padEnd(24, 'a')}`;

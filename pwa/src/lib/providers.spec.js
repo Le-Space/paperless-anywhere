@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { explorerUrl, independentCandidate, placedConfig, monthlyCost, outsideEu, pickProviders, providerIdsIn, regionCodes, sharedWarnings } from './providers.js';
+import { byOperator, chosenTwin, explorerUrl, independentCandidate, placedConfig, monthlyCost, outsideEu, pickProviders, providerIdsIn, regionCodes, sharedWarnings } from './providers.js';
 
 // Made-up providers, shaped like listProviders' answer (endorsed first).
 const p = (id, country, operator, extra = {}) => ({ id, name: `sp-${id}`, location: `C=${country};L=Stadt ${country}`, place: `${country}, Stadt ${country}`, country, operator, endorsed: false, active: true, ...extra });
@@ -50,6 +50,16 @@ describe('one operator', () => {
 		expect(r.picked.map((x) => x.id)).toEqual([36, 1]);
 		expect(r.problems[0]).toMatch(/Anbieter 37 \(Bass\) gehört zum selben Betreiber wie Cello \(Domain fidl\.tech\)/);
 		expect(pickProviders(fidl, { providerIds: [36, 43, 1] }).problems).toEqual([]);
+	});
+	it('stand together in the list, in its order', () => {
+		expect(byOperator([fidl[3], fidl[0], fidl[2], fidl[1]]).map((g) => g.map((x) => x.id))).toEqual([[1], [36, 37], [43]]);
+	});
+	it('with one chosen, the other is refused while another operator is free', () => {
+		expect(chosenTwin(fidl, [36], fidl[1])).toMatchObject({ provider: { id: 36 }, refused: true });
+		expect(chosenTwin(fidl, [36, 37], fidl[1])).toBeNull();
+		expect(chosenTwin(fidl, [43], fidl[1])).toBeNull();
+		// No other operator left: named as a twin, but not refused.
+		expect(chosenTwin(fidl.slice(0, 2), [36], fidl[1])).toMatchObject({ refused: false });
 	});
 	it('only warns where no other operator is there (Calibration: one operator)', () => {
 		const calib = [p(9, 'GB', null, { name: 'ezpdpz-calib', url: 'https://calib.ezpdpz.net' }), p(2, 'GB', null, { name: 'ezpdpz-calib2', url: 'https://calib2.ezpdpz.net' })];

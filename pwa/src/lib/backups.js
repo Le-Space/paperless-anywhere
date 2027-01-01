@@ -380,7 +380,7 @@ export const DEFAULT_PLACES = Object.freeze({ copies: 2, providerIds: [9, 2], re
 /**
  * On mainnet three operators: 43 (ProbeLab, Helsinki), 1 (ezpdpz, Cheltenham)
  * and 38 (Brown Storage, Southampton). Not 36 and 37: both FIDL, both down on
- * 2026-11-16, and blocked since (blocked-providers.js).
+ * 2026-11-16; free to be chosen again since 2027-01-01.
  */
 export const DEFAULT_PLACES_MAINNET = Object.freeze({ copies: 3, providerIds: [43, 1, 38], regions: [] });
 

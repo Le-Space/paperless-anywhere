@@ -13,10 +13,11 @@
 
 /** @type {Readonly<Record<string, Readonly<Record<number, BlockReason>>>>} */
 export const BLOCKED_PROVIDERS = Object.freeze({
-	// 36 "Cello" and 37 "Bass", both FIDL (fidl.tech): refused connections at
-	// the same time on 2026-11-16, and hold every copy of some backups between
-	// them. Taken out on Nico's word.
-	mainnet: Object.freeze({ 36: 'fidl', 37: 'fidl' })
+	// Empty since 2027-01-01. 36 "Cello" and 37 "Bass" (both FIDL, fidl.tech)
+	// were here from 2026-11-16, when both refused connections at the same
+	// time. They answer again; that they fail together is what operators.js is
+	// for: never two copies at one operator.
+	mainnet: Object.freeze({})
 });
 
 /** Why a provider is blocked on a network, or null. @param {string | null | undefined} network @param {number} id @returns {BlockReason | null} */

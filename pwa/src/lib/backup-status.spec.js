@@ -80,6 +80,7 @@ describe('checkCopies', () => {
 	});
 	it('shows a blocked provider as such, does not ask it, and counts only the others', async () => {
 		vi.resetModules();
+		vi.doMock('./blocked-providers.js', () => ({ blockedReason: (/** @type {string} */ network, /** @type {number} */ id) => (network === 'mainnet' && id === 36 ? 'fidl' : null), blockedAmong: () => [] }));
 		vi.doMock('@filoz/synapse-core/sp-registry', () => ({
 			getPDPProvidersByIds: async () => [
 				{ id: 36n, name: 'Cello', serviceProvider: '0x' + 'd'.repeat(40), payee: '0x' + 'd'.repeat(40), pdp: { serviceURL: 'https://cello.fidl.tech' } },
@@ -99,6 +100,7 @@ describe('checkCopies', () => {
 		expect(only).toMatchObject({ answering: 0, total: 0, blocked: 1 });
 		expect(reachLevel(only)).toBe('bad');
 		vi.doUnmock('@filoz/synapse-core/sp-registry');
+		vi.doUnmock('./blocked-providers.js');
 	});
 	it('says nothing before a stop when the registry cannot be read', async () => {
 		vi.resetModules();
