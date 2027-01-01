@@ -79,7 +79,9 @@ export async function creditsBalance(master, { baseUrl = CREDITS_URL, fetch: fet
 					renewsAt: p.renews_at ?? null,
 					cancelAtPeriodEnd: Boolean(p.cancel_at_period_end),
 					// The period's hours wait because of a VM nobody deleted (left-vm.js); an older service never says so.
-					heldGrant: p.held_grant ? { since: p.held_grant.since ?? null, vms: Number(p.held_grant.vms ?? 1) } : null
+					heldGrant: p.held_grant ? { since: p.held_grant.since ?? null, vms: Number(p.held_grant.vms ?? 1) } : null,
+					// The mail about a VM that runs for more than a day: on, off, or null when this package gets none (or the service is older).
+					longRunMail: typeof p.long_run_mail === 'boolean' ? p.long_run_mail : null
 				}
 			: null,
 		terms: termsOf(body?.terms),
@@ -811,6 +813,17 @@ export class CancelUnsupportedError extends Error {}
 export async function releaseHeldGrant(master, { anyway = false, ...options } = {}) {
 	const r = await send(master, 'POST', '/v1/vm/grant', { anyway }, options);
 	return { held: Boolean(r?.held) };
+}
+
+/**
+ * Switch the mail about a VM that runs for more than a day on or off (#451).
+ * @param {Uint8Array} master @param {boolean} on
+ * @param {{ baseUrl?: string, fetch?: typeof fetch }} [options]
+ * @returns {Promise<boolean>} as the service has it now
+ */
+export async function setLongRunMail(master, on, options) {
+	const r = await send(master, 'PUT', '/v1/vm/notice', { on }, options);
+	return Boolean(r?.on);
 }
 
 const CANCEL_MESSAGES = table((c) => c.cancel);

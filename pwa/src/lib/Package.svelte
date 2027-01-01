@@ -9,6 +9,7 @@
 	import Terms from '$lib/Terms.svelte';
 	import HourQuote from '$lib/HourQuote.svelte';
 	import LeftVm from '$lib/LeftVm.svelte';
+	import LongRunMail from '$lib/LongRunMail.svelte';
 	import Usage from '$lib/Usage.svelte';
 	import { createPackageCard } from '$lib/package-card.svelte.js';
 	import { planHours, planOf } from '$lib/credits.js';
@@ -226,6 +227,7 @@
 			{#if byStripe}<p><button class="link" onclick={portal} disabled={busy} data-testid="purchases-portal">{x.subscriptionInvoices}</button></p>{/if}
 		</details>
 		<Usage {master} {version} since={balance.plan?.periodStart ?? null} />
+		<LongRunMail {master} on={balance.plan?.longRunMail ?? null} />
 		{#if note}<p class="hint" role="status" data-testid="plan-note">{note}</p>{/if}
 		{#if justBought && after}<p class="hint" data-testid="buy-after">{after}</p>{/if}
 		{#if error}<p class="warn" role="alert" data-testid="plan-error">{error}</p>{/if}

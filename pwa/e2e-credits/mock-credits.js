@@ -21,7 +21,7 @@ const RECEIVED_AT = '2026-11-11T10:15:00.000Z';
 const PAYER = '0x' + '5'.repeat(40);
 const OFFER = { month_credits: 150, month_price_cents: 150, year_price_cents: 1800, year_days: 365, copies: 3, quota_gib: 32, retention_days: 30 };
 // `backup`: null (the service pays no backups), 'none', 'line', 'paid', 'soon', 'week', 'ended' or 'over'.
-let state = { plan: true, cancelled: false, withdrawable: false, backup: null, offered: false, included: false, vouchers: false, termsDue: false, voucherRunning: false, voucherGranted: false, network: null, buildShort: false, terms7: false, acceptedTerms: '6', newCustomer: false, fromBalance: false, planWithdrawn: false, planId: 'paperless-30', held: false };
+let state = { plan: true, cancelled: false, withdrawable: false, backup: null, offered: false, included: false, vouchers: false, termsDue: false, voucherRunning: false, voucherGranted: false, network: null, buildShort: false, terms7: false, acceptedTerms: '6', newCustomer: false, fromBalance: false, planWithdrawn: false, planId: 'paperless-30', held: false, mail: true };
 // With `included`, the packages offered carry the backup in their price (le-space-credits#72).
 const PACKAGES_INCLUDED = [{ id: 'paperless-15-backup', hours: 15, price_credits: 640, backup_included: true }, { id: 'paperless-100-backup', hours: 100, price_credits: 1640, backup_included: true }, { id: 'paperless-always-backup', hours: 730, price_credits: 9050, backup_included: true }];
 const BACKUPS = {
@@ -41,7 +41,7 @@ let requests = [];
 // A voucher's period (le-space-credits#73): no renewal, ends by itself.
 const VOUCHER_END = '2026-11-20T10:15:00.000Z';
 const voucherPlan = () => ({ id: 'paperless-voucher', period_start: RECEIVED_AT, period_end: VOUCHER_END, hours_left: state.voucherGranted ? 168 : 0, billing: 'voucher', state: 'ending', renews_at: null, cancel_at_period_end: false });
-const plan = () => (state.voucherRunning ? voucherPlan() : { id: state.planId, period_start: '2026-11-01T00:00:00.000Z', period_end: RENEWS_AT, hours_left: state.held ? 0 : 20, billing: state.fromBalance ? 'credits' : 'stripe', renews_at: RENEWS_AT, cancel_at_period_end: state.cancelled, held_grant: state.held ? { since: '2026-11-01T00:10:00.000Z', vms: 1 } : null });
+const plan = () => (state.voucherRunning ? voucherPlan() : { id: state.planId, period_start: '2026-11-01T00:00:00.000Z', period_end: RENEWS_AT, hours_left: state.held ? 0 : 20, billing: state.fromBalance ? 'credits' : 'stripe', renews_at: RENEWS_AT, cancel_at_period_end: state.cancelled, held_grant: state.held ? { since: '2026-11-01T00:10:00.000Z', vms: 1 } : null, long_run_mail: state.mail });
 
 const EFFECTIVE_7 = '2027-01-07T00:00:00.000Z';
 const TERMS_6 = { version: '6', date: '2026-11-01', url: 'https://credits.le-space.de/agb/6', sha256: 'ab', changes: [], effectiveAt: '2026-11-01T00:00:00.000Z' };
@@ -56,6 +56,11 @@ const balanceTerms = () => ({
 
 /** @type {Record<string, (body: any) => [number, any]>} */
 const routes = {
+	// The mail about a long-running VM (#451).
+	'PUT /v1/vm/notice': (body) => {
+		state.mail = body?.on === true;
+		return [200, { on: state.mail }];
+	},
 	// Hours held back because of a left VM (#450): credited at once here.
 	'POST /v1/vm/grant': () => {
 		state.held = false;
@@ -141,7 +146,7 @@ const server = createServer(async (req, res) => {
 	const send = (status, json) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));
 	if (url.pathname === '/__requests') return send(200, requests);
 	if (url.pathname === '/__state' && req.method === 'POST') {
-		state = { plan: Boolean(body?.plan), cancelled: false, withdrawable: Boolean(body?.withdrawable), backup: body?.backup in BACKUPS ? body.backup : null, offered: Boolean(body?.offered), included: Boolean(body?.included), vouchers: Boolean(body?.vouchers), termsDue: Boolean(body?.termsDue), voucherRunning: false, voucherGranted: false, network: body?.network === 'mainnet' || body?.network === 'calibration' ? body.network : null, buildShort: Boolean(body?.buildShort), terms7: Boolean(body?.terms7), acceptedTerms: String(body?.acceptedTerms ?? '6'), newCustomer: Boolean(body?.newCustomer), fromBalance: Boolean(body?.fromBalance), planWithdrawn: Boolean(body?.planWithdrawn), planId: 'paperless-30', held: Boolean(body?.held) };
+		state = { plan: Boolean(body?.plan), cancelled: false, withdrawable: Boolean(body?.withdrawable), backup: body?.backup in BACKUPS ? body.backup : null, offered: Boolean(body?.offered), included: Boolean(body?.included), vouchers: Boolean(body?.vouchers), termsDue: Boolean(body?.termsDue), voucherRunning: false, voucherGranted: false, network: body?.network === 'mainnet' || body?.network === 'calibration' ? body.network : null, buildShort: Boolean(body?.buildShort), terms7: Boolean(body?.terms7), acceptedTerms: String(body?.acceptedTerms ?? '6'), newCustomer: Boolean(body?.newCustomer), fromBalance: Boolean(body?.fromBalance), planWithdrawn: Boolean(body?.planWithdrawn), planId: 'paperless-30', held: Boolean(body?.held), mail: body?.mail !== false };
 		requests = [];
 		return send(200, state);
 	}

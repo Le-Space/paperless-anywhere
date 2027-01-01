@@ -8,17 +8,22 @@ const plan = (/** @type {Record<string, any>} */ o = {}) => ({ id: 'paperless-15
 const state = (/** @type {any} */ p, pays = /** @type {string | null} */ ('lespace'), now = NOW) => leftVmState(p, { pays, now });
 
 describe('leftVmState', () => {
-	it('warns within three days before a renewal, not earlier and not after it', () => {
+	it('speaks of the renewal within three days before it, of a long run at any other time', () => {
 		expect(state(plan())).toBe('soon');
-		expect(state(plan(), 'lespace', Date.parse('2026-11-27T23:59:00Z'))).toBeNull();
-		expect(state(plan(), 'lespace', Date.parse('2026-12-01T00:00:00Z'))).toBeNull();
+		expect(state(plan(), 'lespace', Date.parse('2026-11-27T23:59:00Z'))).toBe('long');
+		expect(state(plan(), 'lespace', Date.parse('2026-12-01T00:00:00Z'))).toBe('long');
+		expect(state(plan({ cancelAtPeriodEnd: true }))).toBe('long');
 	});
 	it('takes the period’s end for a package paid from the balance', () => {
 		expect(state(plan({ billing: 'credits', renewsAt: null }))).toBe('soon');
 	});
-	it('says nothing when it does not renew, runs around the clock, or the package does not pay', () => {
-		expect(state(plan({ cancelAtPeriodEnd: true }))).toBeNull();
-		expect(state(plan({ billing: 'voucher' }))).toBeNull();
+	it('speaks to a voucher only when its hours end before it does', () => {
+		const voucher = (/** @type {number | null} */ hoursLeft) => plan({ id: 'paperless-voucher', billing: 'voucher', hoursLeft });
+		expect(state(voucher(10))).toBe('long');
+		expect(state(voucher(168))).toBeNull();
+		expect(state(voucher(null))).toBeNull();
+	});
+	it('says nothing when it runs around the clock, or the package does not pay', () => {
 		expect(state(plan({ id: 'paperless-always-backup' }))).toBeNull();
 		expect(state(plan({ id: 'unknown' }))).toBeNull();
 		for (const pays of ['app', 'wallet', null]) expect(state(plan(), pays), String(pays)).toBeNull();
