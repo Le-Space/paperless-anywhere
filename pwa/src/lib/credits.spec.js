@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { recoverMessageAddress } from 'viem';
 import { get } from 'svelte/store';
-import { backupAuthorize, backupKeyAddress, backupOf, backupRevoke, canonical, choosePlan, creditsAccount, creditsBalance, CREDITS_PRODUCT, CreditsShortError, creditsCatalog, creditsPurchases, acceptTerms, termsOf, termsPage, termsRefused, TermsError, fundBackups, fundVm, quoteVm, QuoteUnsupportedError, vmAuthorize, imageBuild, imageBuildDone, IMAGE_BUILD_TYPES, startSubscription, subscriptionPortal, waitForSubscription, stripeLink, payMessage, payUrl, signedHeaders, startCheckout, waitForTopUp, creditsTerms, withdrawalOf, withdrawalText, waiverOf, WaiverError, cancelSubscription, CancelUnsupportedError, cancellationRecord, contractName, cancelMailto, withdraw, withdrawableOf, withdrawalQuote, withdrawalRecord, WithdrawalUnsupportedError, BACKUP_MONTH_CREDITS, backupMonthCredits } from './credits.js';
+import { releaseHeldGrant, backupAuthorize, backupKeyAddress, backupOf, backupRevoke, canonical, choosePlan, creditsAccount, creditsBalance, CREDITS_PRODUCT, CreditsShortError, creditsCatalog, creditsPurchases, acceptTerms, termsOf, termsPage, termsRefused, TermsError, fundBackups, fundVm, quoteVm, QuoteUnsupportedError, vmAuthorize, imageBuild, imageBuildDone, IMAGE_BUILD_TYPES, startSubscription, subscriptionPortal, waitForSubscription, stripeLink, payMessage, payUrl, signedHeaders, startCheckout, waitForTopUp, creditsTerms, withdrawalOf, withdrawalText, waiverOf, WaiverError, cancelSubscription, CancelUnsupportedError, cancellationRecord, contractName, cancelMailto, withdraw, withdrawableOf, withdrawalQuote, withdrawalRecord, WithdrawalUnsupportedError, BACKUP_MONTH_CREDITS, backupMonthCredits } from './credits.js';
 
 // A made-up vault: the ledger knows it by the address its Aleph key has.
 const master = new Uint8Array(32).fill(7);
@@ -143,7 +143,17 @@ describe('packages and hours (belege#591 draft 2)', () => {
 
 	it('reads the package from the balance', async () => {
 		const fetch = async () => new Response(JSON.stringify({ credits: 600, reserved: 0, package: { id: 'paperless-30', period_start: '2026-11-01T00:00:00Z', period_end: '2026-12-01T00:00:00Z', hours_left: 12.5 } }));
-		expect((await creditsBalance(master, { baseUrl, fetch }))?.plan).toEqual({ id: 'paperless-30', periodStart: '2026-11-01T00:00:00Z', periodEnd: '2026-12-01T00:00:00Z', hoursLeft: 12.5, billing: 'credits', renewsAt: null, cancelAtPeriodEnd: false });
+		expect((await creditsBalance(master, { baseUrl, fetch }))?.plan).toEqual({ id: 'paperless-30', periodStart: '2026-11-01T00:00:00Z', periodEnd: '2026-12-01T00:00:00Z', hoursLeft: 12.5, billing: 'credits', renewsAt: null, cancelAtPeriodEnd: false, heldGrant: null });
+	});
+
+	it('reads that the new hours wait because of a left VM, and asks for them (#450)', async () => {
+		const held = async () => new Response(JSON.stringify({ credits: 0, package: { id: 'paperless-15', held_grant: { since: '2026-11-01T00:10:00Z', vms: 1 } } }));
+		expect((await creditsBalance(master, { baseUrl, fetch: held }))?.plan?.heldGrant).toEqual({ since: '2026-11-01T00:10:00Z', vms: 1 });
+		const svc = jsonService((b) => [200, { held: b.anyway ? null : { since: '2026-11-01T00:10:00Z', vms: 1 } }]);
+		expect(await releaseHeldGrant(master, { baseUrl, fetch: svc.fetch })).toEqual({ held: true });
+		expect(svc.seen.last?.line).toContain('\nPOST\n/v1/vm/grant\n');
+		expect(await releaseHeldGrant(master, { anyway: true, baseUrl, fetch: svc.fetch })).toEqual({ held: false });
+		expect(svc.seen.last?.body).toMatchObject({ product: CREDITS_PRODUCT, anyway: true });
 	});
 
 	it('chooses and ends a package with a signed PUT', async () => {
