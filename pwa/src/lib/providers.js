@@ -9,7 +9,7 @@ import { filecoinChain } from './permissions.js';
 import { place } from './backups.js';
 import { tr } from './i18n/index.js';
 import { blockedReason } from './blocked-providers.js';
-import { registeredDomain, sameOperator, sharedSigns } from './operators.js';
+import { operatorGroups, registeredDomain, sameOperator, sharedSigns } from './operators.js';
 
 const EU = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
 const EEA = [...EU, 'IS', 'LI', 'NO'];
@@ -55,6 +55,23 @@ export const regionCodes = (regions = []) => regions.flatMap((r) => REGION_PRESE
 const entry = (p) => ({ id: p.id, name: p.name, owner: p.owner, payee: p.payee, url: p.url ?? (p.operator ? `https://${p.operator}` : null) });
 /** Whether two providers belong to one operator. @param {Provider} a @param {Provider} b */
 export const oneOperator = (a, b) => sameOperator(entry(a), entry(b));
+
+/** The providers by operator, in the list's order: each group holds the providers of one operator. @param {Provider[]} providers @returns {Provider[][]} */
+export const byOperator = (providers) => operatorGroups(providers.map(entry)).map((group) => group.map((i) => providers[i]));
+
+/**
+ * The chosen provider that belongs to the same operator as `p`, and whether
+ * a copy at `p` beside it would be refused (pickProviders: another operator
+ * could take it). Null when `p` is chosen itself or shares no operator.
+ * @param {Provider[]} providers @param {number[]} chosen @param {Provider} p
+ * @returns {{ provider: Provider, refused: boolean } | null}
+ */
+export function chosenTwin(providers, chosen, p) {
+	if (chosen.includes(p.id)) return null;
+	const provider = providers.find((q) => chosen.includes(q.id) && oneOperator(q, p));
+	if (!provider) return null;
+	return { provider, refused: !pickProviders(providers, { providerIds: [...chosen, p.id] }).picked.some((q) => q.id === p.id) };
+}
 
 /**
  * The providers a backup config lands on, and what keeps it from working.

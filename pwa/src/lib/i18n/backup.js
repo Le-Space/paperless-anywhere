@@ -201,6 +201,7 @@ export const backup = {
 				name: (/** @type {string} */ n) => `Name „${n}…“`
 			},
 			sameOperatorAs: (/** @type {string} */ name) => `gleicher Betreiber wie ${name}`,
+			oneOperator: (/** @type {string} */ why) => `Ein Betreiber${why ? ` (${why})` : ''}: Kopien hier fallen leicht zusammen aus. Besser nur einen davon wählen.`,
 			fewOperators: (/** @type {number} */ copies, /** @type {number} */ found) =>
 				`Nur ${found} unabhängige${found === 1 ? 'r' : ''} Betreiber verfügbar: ${found === 1 ? 'eine Kopie' : `${found} Kopien`} statt ${copies}. Zwei Kopien beim selben Betreiber legt die App nicht an, sie fielen zusammen aus.`,
 			blockedWhy: { fidl: 'FIDL (Cello, Bass): am 16.11.2026 beide zugleich nicht erreichbar, ein Betreiber; von Le Space aus den Sicherungsorten genommen' },
@@ -489,6 +490,7 @@ export const backup = {
 				name: (/** @type {string} */ n) => `name “${n}…”`
 			},
 			sameOperatorAs: (/** @type {string} */ name) => `same operator as ${name}`,
+			oneOperator: (/** @type {string} */ why) => `One operator${why ? ` (${why})` : ''}: copies here easily fail together. Better choose only one of them.`,
 			fewOperators: (/** @type {number} */ copies, /** @type {number} */ found) =>
 				`Only ${found} independent ${found === 1 ? 'operator' : 'operators'} available: ${found === 1 ? 'one copy' : `${found} copies`} instead of ${copies}. The app does not put two copies at one operator; they would fail together.`,
 			blockedWhy: { fidl: 'FIDL (Cello, Bass): both unreachable at the same time on 2026-11-16, one operator; taken out of the backup places by Le Space' },

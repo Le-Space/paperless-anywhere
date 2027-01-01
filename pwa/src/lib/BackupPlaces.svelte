@@ -1,5 +1,5 @@
 <script>
-	import { independentCandidate, listProviders, oneOperator, outsideEu, pickProviders, sharedWarnings, storagePrices, monthlyCost, bytesPerCopy } from '$lib/providers.js';
+	import { byOperator, chosenTwin, independentCandidate, listProviders, oneOperator, outsideEu, pickProviders, sharedWarnings, signsText, storagePrices, monthlyCost, bytesPerCopy } from '$lib/providers.js';
 	import { amount } from '$lib/balances.js';
 	import { lang, t } from '$lib/i18n/index.js';
 
@@ -57,8 +57,8 @@
 	const changed = $derived(JSON.stringify(places) !== JSON.stringify({ copies: config.copies, providerIds: config.providerIds ?? [], regions: config.regions ?? [], incremental: { enabled: config.incremental?.enabled === true } }));
 	const valid = $derived(!!preview && !preview.problems.length && preview.picked.length >= 1 && (mode === 'region' || chosen.length <= 3));
 
-	// A provider whose operator already holds a chosen copy: not offered (two copies there fail together).
-	const twinOf = (/** @type {import('$lib/providers.js').Provider} */ p) => (chosen.includes(p.id) ? null : (providers ?? []).find((q) => chosen.includes(q.id) && oneOperator(q, p)) ?? null);
+	// The list by operator: two copies at one operator fail together, so its providers stand together.
+	const groups = $derived(providers ? byOperator(providers) : []);
 	// One more copy at an operator that holds none yet, while fewer than three.
 	// The picked copies one per operator: a copy at an operator that holds one already does not count.
 	const independent = $derived(preview ? preview.picked.filter((p, i) => !preview.picked.slice(0, i).some((q) => oneOperator(q, p))) : []);
@@ -91,13 +91,17 @@
 		{#if region === 'custom'}<label>{x.countryCodes}<input bind:value={countries} placeholder="DE, NL" data-testid="places-countries" /></label>{/if}
 	{:else if providers}
 		<ul class="providers">
-			{#each providers as p (p.id)}
-				<li>
+			{#each groups as group (group[0].id)}
+				<li class:group={group.length > 1}>
+				{#if group.length > 1}<p class="hint" data-testid={`operator-${group[0].id}`}>{x.oneOperator($lang && signsText(group[0], group[1]))}</p>{/if}
+				{#each group as p (p.id)}
+					{@const twin = chosenTwin(providers, chosen, p)}
 					<label class="check">
-						<input type="checkbox" checked={chosen.includes(p.id)} disabled={!p.active || (!chosen.includes(p.id) && (Boolean(p.blocked) || chosen.length >= 3))}
+						<input type="checkbox" checked={chosen.includes(p.id)} disabled={!p.active || (!chosen.includes(p.id) && (Boolean(p.blocked) || Boolean(twin?.refused) || chosen.length >= 3))}
 							onchange={(e) => toggle(p.id, e.currentTarget.checked)} data-testid={`provider-${p.id}`} />
-						<span>{p.place || x.noPlace} · {p.name} <small>({p.endorsed ? x.endorsed : x.approved}{p.active ? '' : x.inactive}, {x.number(p.id)}{#if p.blocked}, <span class="warn" data-testid={`provider-blocked-${p.id}`} title={x.blockedWhy[p.blocked]}>{x.blockedTag}: {x.blockedWhy[p.blocked]}</span>{/if})</small></span>
+						<span>{p.place || x.noPlace} · {p.name} <small>({p.endorsed ? x.endorsed : x.approved}{p.active ? '' : x.inactive}, {x.number(p.id)}{#if p.blocked}, <span class="warn" data-testid={`provider-blocked-${p.id}`} title={x.blockedWhy[p.blocked]}>{x.blockedTag}: {x.blockedWhy[p.blocked]}</span>{/if}{#if twin}, <span class="warn" data-testid={`provider-twin-${p.id}`}>{x.sameOperatorAs(twin.provider.name)}</span>{/if})</small></span>
 					</label>
+				{/each}
 				</li>
 			{/each}
 		</ul>
@@ -137,6 +141,8 @@
 <style>
 	.places { margin: 0.75rem 0; border: 1px solid var(--line); padding: 0.5rem 0.75rem; }
 	.providers { list-style: none; padding: 0; margin: 0.25rem 0; }
+	.providers .group { border-left: 3px solid var(--line); padding-left: 0.6rem; margin: 0.6rem 0; }
+	.providers .group .hint { margin: 0; }
 	label { display: block; margin-top: 0.4rem; font-size: 0.9rem; color: var(--text-2); }
 	label.check { display: flex; gap: 0.5rem; align-items: baseline; color: var(--text); font-size: 1rem; }
 	label.check input { width: auto; }

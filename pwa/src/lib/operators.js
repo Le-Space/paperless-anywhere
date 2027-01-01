@@ -82,13 +82,20 @@ export function dependentPairs(providers) {
 }
 
 /**
- * How many independent operators hold the copies: providers joined by any
- * shared sign (also through a third) count once.
+ * The providers' indexes by operator: those joined by any shared sign (also
+ * through a third) are in one group. Groups and members keep the list's order.
  * @param {RegistryEntry[]} providers
+ * @returns {number[][]}
  */
-export function operatorCount(providers) {
+export function operatorGroups(providers) {
 	const group = providers.map((_, i) => i);
 	const root = (i) => (group[i] === i ? i : (group[i] = root(group[i])));
 	for (const { a, b } of dependentPairs(providers)) group[root(providers.indexOf(a))] = root(providers.indexOf(b));
-	return new Set(providers.map((_, i) => root(i))).size;
+	/** @type {Map<number, number[]>} */
+	const groups = new Map();
+	providers.forEach((_, i) => groups.set(root(i), [...(groups.get(root(i)) ?? []), i]));
+	return [...groups.values()];
 }
+
+/** How many independent operators hold the copies. @param {RegistryEntry[]} providers */
+export const operatorCount = (providers) => operatorGroups(providers).length;
